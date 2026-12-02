@@ -4,7 +4,10 @@ import functools
 from collections.abc import Callable
 from typing import Any
 
+import numpy as np
 import pyarrow as pa
+import pyarrow.compute as pc
+from datasets import Dataset
 from transformers import PreTrainedTokenizer
 
 from halo.data.chat_render import (
@@ -193,3 +196,22 @@ def build_text_batch_processor(
         return pa.table(columns)
 
     return process_batch
+
+
+def find_kept_text_rows(dataset: Dataset, text_field: str) -> Dataset | None:
+    """The rows :func:`build_text_batch_processor` keeps when it appends an EOS, as Arrow tables of ``text_field``
+    alone: the non-empty strings, which the column shows before any tokenization. None for a column that is absent
+    or holds another type."""
+    if text_field not in dataset.column_names:
+        return None
+    column_type = dataset.data.schema.field(text_field).type
+    if not (pa.types.is_string(column_type) or pa.types.is_large_string(column_type)):
+        return None
+    texts = dataset.with_format("arrow", columns=[text_field])
+    # By the batch: a split read through an indices mapping copies the rows it reads.
+    kept = [
+        pc.fill_null(pc.greater(pc.binary_length(batch[text_field]), 0), False).to_numpy(zero_copy_only=False)
+        for batch in texts.iter(batch_size=10_000)
+    ]
+    kept = np.concatenate(kept) if kept else np.zeros(0, dtype=bool)
+    return texts if kept.all() else texts.select(np.flatnonzero(kept))

@@ -271,7 +271,12 @@ serialized.
 
 Each tokenize, filter, label and pack step writes a full copy of the corpus. `--mode text` has no filter
 step: its tokenize map writes the kept documents alone, without an `attention_mask` under
-`--pack_sequences`. The tool writes the copies to a
+`--pack_sequences`. `--mode text` with `--pack_sequences` has one step where an EOS is appended (the default, for a
+tokenizer that has an EOS token) and `text_field` is a string column, since the kept rows are then the non-empty
+strings: each worker tokenizes and packs one 1,000-row pack batch at a time and takes the next free one
+(`coordinated_tokenize_and_pack`, `halo/data/pipeline/coordinated_map.py`). It writes the packed rows alone and
+starts no second worker pool, and a forked worker inherits the tokenizer from the parent process. The rows equal the
+rows of the two steps; a bake that keeps the two steps logs why. The tool writes the copies to a
 scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak disk there is those
 copies, plus the baked dataset for an S3 or Hub output. The directory is named after `--output`, so a rerun to the same
 output first removes the copies a killed bake left there. Completion-only labels are stored at the integer

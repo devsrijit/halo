@@ -1,6 +1,7 @@
 """Rank-coordinated dataset map, filter, whole-dataset transform and pack: the load rank runs each operation to a
 deterministic cache file and the others load it back. Set ``HF_DATASETS_CACHE`` to a directory all ranks share."""
 
+import collections
 import contextlib
 import functools
 import inspect
@@ -9,15 +10,18 @@ import os
 import shutil
 import types
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 
 import datasets
+import multiprocess
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict, load_from_disk
 from datasets import fingerprint as hf_fingerprint
+from datasets.arrow_writer import ArrowWriter
+from datasets.utils import tqdm as hf_tqdm
 from multiprocess.reduction import ForkingPickler
 from trl.data_utils import _pack_bfd, _pack_wrapped
 
@@ -40,6 +44,10 @@ logger = logging.getLogger(__name__)
 
 # Where :func:`scratch_dataset_maps` redirects coordinated operations, for its block.
 _scratch_cache_dir: str | None = None
+
+# What a tokenize-and-pack worker reads: the text rows, the batch tokenizer, the packer and the row length. The pool's
+# initializer sets it, so a forked worker inherits the objects and none unpickles a tokenizer.
+_one_pass_work: tuple[Dataset, Callable, Callable, int] | None = None
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
 _PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
@@ -423,6 +431,12 @@ def coordinated_map_and_filter(
     return filtered
 
 
+def _require_packer(strategy: str) -> Callable:
+    if strategy not in _TRL_PACKERS:
+        raise ValueError(f"Invalid packing strategy {strategy!r}: TRL packs with one of {sorted(_TRL_PACKERS)}.")
+    return _TRL_PACKERS[strategy]
+
+
 def _pack_batches(batch_starts: pa.Table, rows: Dataset, seq_length: int, strategy: str) -> pa.Table:
     """Packed rows of each ``_PACK_BATCH_ROWS``-row batch from a ``batch_start``, packed alone as in TRL's map."""
     packer = _TRL_PACKERS[strategy]
@@ -440,8 +454,7 @@ def coordinated_pack(
     """COLLECTIVE: TRL's ``pack_dataset`` into a deterministic cache file the other ranks reuse. Workers pack whole
     batches, so rows match TRL's single-process pack at any worker count. The packed rows carry no ``attention_mask``:
     the packing collator builds its own and drops it."""
-    if strategy not in _TRL_PACKERS:
-        raise ValueError(f"Invalid packing strategy {strategy!r}: TRL packs with one of {sorted(_TRL_PACKERS)}.")
+    _require_packer(strategy)
     operation_name = f"packing the {split} split"
     documents = dataset.remove_columns("attention_mask") if "attention_mask" in dataset.column_names else dataset
     # Wrapped rows once packed without ``seq_lengths``: a distinct name never serves those.
@@ -474,4 +487,103 @@ def coordinated_pack(
         columns=source_format["columns"] + added,
         output_all_columns=source_format["output_all_columns"],
         **source_format["format_kwargs"],
+    )
+
+
+def _set_one_pass_work(*work: Any) -> None:
+    global _one_pass_work
+    _one_pass_work = work
+
+
+def _tokenize_and_pack_batch(start: int) -> pa.Table:
+    """The packed rows of the ``_PACK_BATCH_ROWS`` text rows from ``start``: one batch of :func:`coordinated_pack`."""
+    rows, tokenize_batch, packer, seq_length = _one_pass_work
+    texts = rows[start : start + _PACK_BATCH_ROWS]
+    documents = tokenize_batch(texts.to_pydict())
+    if documents.num_rows != texts.num_rows:
+        raise RuntimeError(
+            f"The batch at row {start} tokenized to {documents.num_rows} documents from {texts.num_rows} text rows: a "
+            "one-pass pack takes rows that all tokenize to a document, so that its batches are the packer's."
+        )
+    return packer(documents, seq_length)
+
+
+def _ordered_batches(pool: Any, starts: range, window: int) -> Iterator[pa.Table]:
+    """The packed batch of each start, in order. At most ``window`` batches are with the workers or wait here, so a
+    slow batch cannot fill the parent's memory with the batches behind it. A worker that died never returns its
+    batch, so its loss raises in place of a wait."""
+    workers = {worker.pid for worker in pool._pool}
+    pending: collections.deque = collections.deque()
+
+    def take() -> pa.Table:
+        result = pending.popleft()
+        while True:
+            try:
+                return result.get(timeout=1)
+            except multiprocess.TimeoutError:
+                if {worker.pid for worker in pool._pool} != workers:
+                    raise RuntimeError(
+                        "A tokenize-and-pack worker died. Run with num_proc=1 to see its error."
+                    ) from None
+
+    for start in starts:
+        if len(pending) == window:
+            yield take()
+        pending.append(pool.apply_async(_tokenize_and_pack_batch, (start,)))
+    while pending:
+        yield take()
+
+
+def coordinated_tokenize_and_pack(
+    rows: Dataset,
+    tokenize_batch: Callable[[dict[str, list]], pa.Table],
+    seq_length: int,
+    strategy: str = "bfd",
+    split: str = "train",
+    num_proc: int = DATASET_NUM_PROC,
+) -> Dataset:
+    """COLLECTIVE: the rows :func:`coordinated_pack` gives ``tokenize_batch``'s documents, made in one pass over the
+    text rows ``rows``, whose format columns are the ones ``tokenize_batch`` reads. Each worker tokenizes and packs one
+    pack batch at a time and takes the next free one, so no tokenized copy of the corpus is written, one pool starts,
+    and a worker with long documents holds up no other. ``tokenize_batch`` must return one document per row, so that
+    the batches are the packer's."""
+    packer = _require_packer(strategy)
+    operation_name = f"tokenizing and packing the {split} split"
+    cache_file_name = map_cache_file_name(
+        "map", tokenize_batch, rows, operation_name, {}, {"strategy": strategy, "seq_length": seq_length}
+    )
+    starts = range(0, len(rows), _PACK_BATCH_ROWS)
+    work = (rows.with_format("arrow", columns=rows.format["columns"]), tokenize_batch, packer, seq_length)
+
+    def tokenize_and_pack(num_proc: int | None, load_from_cache_file: bool, cache_file_name: str) -> Dataset:
+        if not len(rows):  # inside the work, so a rank's empty shard raises on every rank
+            raise ValueError(f"Cannot pack the {split} split: it has no rows.")
+        if load_from_cache_file and os.path.exists(cache_file_name):
+            return Dataset.from_file(cache_file_name)
+        staged = f"{cache_file_name}.{uuid.uuid4().hex}.tmp"
+        try:
+            with contextlib.ExitStack() as stack:
+                if num_proc:
+                    workers = min(num_proc, len(starts))
+                    pool = stack.enter_context(multiprocess.Pool(workers, _set_one_pass_work, work))
+                    batches = _ordered_batches(pool, starts, window=4 * workers)
+                else:
+                    _set_one_pass_work(*work)
+                    batches = map(_tokenize_and_pack_batch, starts)
+                writer = stack.enter_context(ArrowWriter(path=staged))
+                for packed in hf_tqdm(batches, total=len(starts), desc=operation_name, unit=" batches"):
+                    writer.write_table(packed)
+                writer.finalize()
+            os.replace(staged, cache_file_name)
+        finally:
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(staged)
+        return Dataset.from_file(cache_file_name)
+
+    return coordinated_dataset_operation(
+        tokenize_and_pack,
+        dataset=rows,
+        operation_name=operation_name,
+        num_proc=num_proc,
+        cache_file_name=cache_file_name,
     )

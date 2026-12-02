@@ -21,9 +21,19 @@ from halo.data.completion_spans import (
     resolve_span_bounds,
 )
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_media_parts, resolve_json_value
-from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
+from halo.data.pipeline.coordinated_map import (
+    coordinated_filter,
+    coordinated_map,
+    coordinated_tokenize_and_pack,
+    resolve_map_num_proc,
+)
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
-from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_batch_processor, text_render_kwargs
+from halo.data.pipeline.text_rows import (
+    build_chat_row_processor,
+    build_text_batch_processor,
+    find_kept_text_rows,
+    text_render_kwargs,
+)
 from halo.data.pipeline.vlm_rows import build_vlm_history
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
@@ -219,6 +229,57 @@ def _bake_labels(
     )
 
 
+def _rejection_report(config: PreprocessingConfig, split_name: str) -> dict[str, str]:
+    """How :func:`_reject_emptied_split` words the rows the tokenize stage of ``split_name`` dropped."""
+    return {
+        "stage": "tokenization",
+        "cause": (
+            "a wrong field name (check conversation_field / text_field) or an "
+            "assistant_message_template that does not match the rendered assistant turn"
+        ),
+        "context": f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
+    }
+
+
+def tokenize_and_pack_text(
+    dataset: Dataset, tokenizer: PreTrainedTokenizer, config: PreprocessingConfig, split_name: str = "train"
+) -> Dataset | None:
+    """The packed rows of a raw-text split in one pass (:func:`coordinated_tokenize_and_pack`), equal to
+    :func:`tokenize_dataset` then ``coordinated_pack``. None, with the reason logged, when the kept rows are not known
+    before tokenization: no EOS is appended, so a text can tokenize to nothing, or ``text_field`` names no string
+    column."""
+    if config.mode != "text" or not config.pack_sequences:
+        return None
+    appends_eos = config.append_eos and tokenizer.eos_token_id is not None
+    rows = find_kept_text_rows(dataset, config.text_field) if appends_eos else None
+    if rows is None:
+        logger.info(
+            f"The {split_name} split is tokenized and packed in two stages: its kept rows are not known before "
+            f"tokenization (an EOS is appended: {appends_eos}; text_field={config.text_field!r} must be a string column)"
+        )
+        return None
+    reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
+    tokenizer = resolve_tokenizer_backend(tokenizer, config.tokenizer_backend)
+    logger.info(f"Tokenizing and packing {split_name} split ({len(dataset)} examples)...")
+    _reject_emptied_split(len(dataset), len(rows), config, split_name, **_rejection_report(config, split_name))
+    packed = coordinated_tokenize_and_pack(
+        rows,
+        _row_processor(config, tokenizer, None),
+        seq_length=config.max_length,
+        strategy=config.packing_strategy,
+        split=split_name,
+        num_proc=resolve_map_num_proc(config.num_proc),
+    )
+    # The format the two stages leave, which the saved artifact records: the input's, over every packed column.
+    source_format = dataset.format
+    return packed.with_format(
+        source_format["type"],
+        columns=packed.column_names,
+        output_all_columns=source_format["output_all_columns"],
+        **source_format["format_kwargs"],
+    )
+
+
 def tokenize_dataset(
     dataset: Dataset,
     tokenizer: PreTrainedTokenizer,
@@ -246,14 +307,7 @@ def tokenize_dataset(
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
     )
-    report = {
-        "stage": "tokenization",
-        "cause": (
-            "a wrong field name (check conversation_field / text_field) or an "
-            "assistant_message_template that does not match the rendered assistant turn"
-        ),
-        "context": f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
-    }
+    report = _rejection_report(config, split_name)
     if text_mode:
         _reject_emptied_split(len(dataset), len(tokenized), config, split_name, **report)
     else:
