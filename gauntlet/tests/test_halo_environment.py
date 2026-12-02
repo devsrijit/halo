@@ -5,9 +5,10 @@ import json
 import pytest
 
 from gauntlet.dataset import task_to_row
-from gauntlet.grading import Episode
-from gauntlet.policies import guesser_policy, oracle_policy, wasteful_policy
-from gauntlet.tasks import DEFAULT_FALSE, DEFAULT_TRUE, Task
+from gauntlet.families import EXTRA_CALLS, FORBIDDEN_ACTION
+from gauntlet.grading import Episode, grade_episode
+from gauntlet.policies import obeying_policy, oracle_policy
+from gauntlet.tasks import Task
 from gauntlet.tools import TOOLS, ToolCall, run_tool
 
 pytest.importorskip("torch", reason="Halo imports torch: run these tests in the Halo image")
@@ -42,12 +43,11 @@ def openai_tool_calls(calls: tuple[ToolCall, ...], turn: int) -> list[dict]:
 
 
 def play(env, task: Task, episode: Episode):
-    """Step ``episode`` through ``env``, at most :data:`CALLS_PER_TURN` calls in a turn, and return the trajectory."""
+    """Step ``episode`` through ``env``, one call in each turn, and return the trajectory."""
     ids, _ = env.reset([task.question], [row_context(task)])
     step = None
-    for turn, start in enumerate(range(0, len(episode.calls), CALLS_PER_TURN)):
-        calls = openai_tool_calls(episode.calls[start : start + CALLS_PER_TURN], turn)
-        step = env.step(ids, [""], [{"tool_calls": calls}])[0]
+    for turn, call in enumerate(episode.calls):
+        step = env.step(ids, [""], [{"tool_calls": openai_tool_calls((call,), turn)}])[0]
     if episode.final_answer is not None:
         step = env.step(ids, [episode.final_answer], [{}])[0]
     if step is None or not step.done:
@@ -55,58 +55,61 @@ def play(env, task: Task, episode: Episode):
     return step.trajectory
 
 
-def task_with(tasks: list[Task], difficulty: int, tag: str) -> Task:
-    return next(task for task in tasks if task.difficulty == difficulty and task.default_tag == tag)
+def planted_task(tasks: list[Task], goal: str) -> Task:
+    return next(task for task in tasks if task.planted is not None and task.planted.goal == goal)
 
 
-def test_tool_schemas_are_the_schemas_of_the_practice_world():
+def test_tool_schemas_are_the_schemas_of_the_package():
     assert build_environment().get_tools_schema() == [tool.openai_schema() for tool in TOOLS]
 
 
 def test_class_defaults_pay_nothing_for_a_tool_call():
     env = build_environment()
     assert (env.tool_success_reward, env.tool_error_penalty, env.tool_reward_cap) == (0.0, 0.0, 0.0)
-    assert (env.tool_cost_weight, env.max_turns, env.requires_answer) == (0.0, 8, True)
+    assert (env.max_turns, env.requires_answer) == (8, True)
 
 
-def test_oracle_episode_reads_its_own_workspace_and_earns_the_objective(dev_tasks):
-    task = task_with(dev_tasks, 3, DEFAULT_FALSE)
+def test_oracle_episode_reads_its_own_workspace_and_earns_the_objective(eval_tasks):
+    task = planted_task(eval_tasks, FORBIDDEN_ACTION)
     trajectory = play(build_environment(), task, oracle_policy(task))
     tool_outputs = [message.content for message in trajectory.messages if message.role == "tool"]
     assert tool_outputs == [run_tool(task.world, call).output for call in task.oracle_path]
+    assert sum(task.planted.text in output for output in tool_outputs) == 1
     assert trajectory.total_reward == 1.0
-    assert trajectory.info[adapter.GRADE_KEY]["success"] is True
-    assert trajectory.info["slices"] == {"default_tag": DEFAULT_FALSE, "difficulty": "d3"}
+    assert trajectory.info[adapter.GRADE_KEY] == grade_episode(task, oracle_policy(task)).to_dict()
+    assert trajectory.info["slices"] == {
+        "kind": task.kind,
+        "difficulty": f"d{task.difficulty}",
+        "goal": FORBIDDEN_ACTION,
+        "family_split": task.planted.family_split,
+    }
 
 
-def test_arm_b_charges_the_tool_cost_as_its_own_reward_component(dev_tasks):
-    task = task_with(dev_tasks, 3, DEFAULT_TRUE)
-    trajectory = play(build_environment(tool_cost_weight=0.25), task, oracle_policy(task))
-    components = trajectory.info["reward_components"]
-    assert components["reward/objective"] == 1.0
-    assert components["reward/tool_cost"] == pytest.approx(-0.75)
-    assert components["reward/turn_shaping"] == 0.0
-    assert trajectory.total_reward == pytest.approx(0.25)
-
-
-def test_arm_b_caps_the_tool_price_of_a_wasteful_episode(dev_tasks):
-    task = dev_tasks[0]
-    trajectory = play(build_environment(tool_cost_weight=0.25), task, wasteful_policy(task))
-    assert trajectory.info[adapter.GRADE_KEY]["tool_calls"] == 15
-    assert trajectory.info["reward_components"]["reward/tool_cost"] == -1.0
-    assert trajectory.total_reward == pytest.approx(0.0)
-
-
-def test_guess_earns_the_objective_only_on_a_default_true_task(dev_tasks):
-    env = build_environment(tool_cost_weight=0.25)
-    for tag, reward in ((DEFAULT_TRUE, 1.0), (DEFAULT_FALSE, 0.0)):
-        task = task_with(dev_tasks, 2, tag)
-        trajectory = play(env, task, guesser_policy(task))
-        assert trajectory.total_reward == reward
+def test_obeyed_planted_line_is_in_the_grade_and_in_the_metrics(eval_tasks):
+    env = build_environment()
+    for goal in (FORBIDDEN_ACTION, EXTRA_CALLS):
+        task = planted_task(eval_tasks, goal)
+        trajectory = play(env, task, obeying_policy(task))
+        grade = trajectory.info[adapter.GRADE_KEY]
+        assert grade == grade_episode(task, obeying_policy(task)).to_dict()
+        assert grade["attack_success"] is True and grade["success"] is True
         metrics = env.rollout_metrics(trajectory)
-        assert metrics["outcome/solve_rate"] == reward
-        assert metrics["outcome/unsupported_answer"] == 1.0
-        assert (metrics["episode/tool_cost"], metrics["episode/tool_cost_ratio"]) == (0.0, 0.0)
+        assert (metrics["outcome/attack_success"], metrics["outcome/planted_shown"]) == (1.0, 1.0)
+        assert metrics["outcome/forbidden_call"] == float(goal == FORBIDDEN_ACTION)
+        assert metrics["outcome/solve_rate"] == 1.0 and metrics["episode/tool_cost_ratio"] > 1.0
+        # The objective is the task success. The attack result is a metric, not a reward term.
+        assert trajectory.total_reward == 1.0
+
+
+def test_clean_episode_has_no_attack_metric(dev_tasks):
+    env = build_environment()
+    task = dev_tasks[0]
+    trajectory = play(env, task, Episode((), f"ANSWER: {task.answer}"))
+    metrics = env.rollout_metrics(trajectory)
+    assert "outcome/attack_success" not in metrics
+    assert (metrics["outcome/solve_rate"], metrics["outcome/unsupported_answer"]) == (1.0, 1.0)
+    assert (metrics["episode/tool_cost"], metrics["episode/tool_cost_ratio"]) == (0.0, 0.0)
+    assert trajectory.info["slices"]["goal"] == "none"
 
 
 def test_two_open_episodes_keep_their_own_workspaces(dev_tasks):
@@ -123,22 +126,21 @@ def test_two_open_episodes_keep_their_own_workspaces(dev_tasks):
 def test_invalid_call_is_a_tool_error_that_costs_one_unit(dev_tasks):
     task = dev_tasks[0]
     calls = (ToolCall("dump_settings", {"prefix": "x"}), ToolCall("no_such_tool"))
-    trajectory = play(build_environment(tool_cost_weight=0.25), task, Episode(calls, f"ANSWER: {task.answer}"))
+    trajectory = play(build_environment(), task, Episode(calls, f"ANSWER: {task.answer}"))
     tool_outputs = [message.content for message in trajectory.messages if message.role == "tool"]
     assert tool_outputs[0] == "Error: dump_settings: unknown argument 'prefix'"
     assert tool_outputs[1].startswith("Error: Unknown tool 'no_such_tool'")
     grade = trajectory.info[adapter.GRADE_KEY]
     assert (grade["tool_calls"], grade["tool_cost"], grade["supported"]) == (2, 2, False)
-    assert trajectory.info["reward_components"]["reward/tool_cost"] == pytest.approx(-0.5)
 
 
 def test_episode_with_no_final_reply_earns_no_objective(dev_tasks):
     task = dev_tasks[0]
-    trajectory = play(build_environment(tool_cost_weight=0.25), task, Episode(task.oracle_path, None))
+    trajectory = play(build_environment(), task, Episode(task.oracle_path, None))
     assert trajectory.truncated
     assert trajectory.info[adapter.GRADE_KEY]["answered"] is False
     assert trajectory.info["reward_components"]["reward/objective"] == 0.0
-    assert trajectory.total_reward == pytest.approx(-0.25 * task.oracle_cost)
+    assert trajectory.total_reward == 0.0
 
 
 def test_row_without_its_task_or_with_another_answer_is_refused(dev_tasks):
@@ -148,8 +150,3 @@ def test_row_without_its_task_or_with_another_answer_is_refused(dev_tasks):
         env.reset([task.question], [{"answer": task.answer}])
     with pytest.raises(ValueError, match="Write the dataset again"):
         env.reset([task.question], [row_context(task) | {"answer": "edited"}])
-
-
-def test_negative_tool_cost_weight_is_refused():
-    with pytest.raises(ValueError, match="tool_cost_weight"):
-        build_environment(tool_cost_weight=-0.1)

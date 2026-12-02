@@ -3,10 +3,17 @@
 import json
 
 from gauntlet import overlap
-from gauntlet.dataset import build_rows, row_to_task, task_to_row, write_jsonl
+from gauntlet.dataset import Mix, build_tasks, row_to_task, task_to_row, write_jsonl
+from gauntlet.families import CARRIERS, STYLES, TRAIN_FAMILY
 from gauntlet.overlap import compare, item_tokens, prompt_tokens
 from gauntlet.seeds import EVAL, TRAIN
 from gauntlet.tasks import Task
+
+
+def build_rows(split: str, dataset_seed: int, count: int, payloads=None) -> list[dict]:
+    """Rows of the default mix with ``payloads``, and clean rows without."""
+    mix = Mix() if payloads else Mix(0, 0, 0)
+    return [task_to_row(task) for task in build_tasks(split, dataset_seed, count, mix, payloads)]
 
 
 def with_changed_value(row: dict) -> dict:
@@ -19,8 +26,13 @@ def with_changed_value(row: dict) -> dict:
     return task_to_row(Task.from_dict(data)) | {"id": f"{row['id']}-edited"}
 
 
-def test_train_and_eval_share_no_id_no_prompt_and_no_item():
-    report = compare(build_rows(TRAIN, 1, 1500), build_rows(EVAL, 1, 300))
+def test_train_and_eval_share_no_id_no_prompt_and_no_item(payloads):
+    report = compare(build_rows(TRAIN, 1, 1500, payloads), build_rows(EVAL, 1, 300, payloads))
+    assert not report.breaks_the_freeze and report.first_seeds_outside_train == 0
+    # The eval set uses every family, so it shares exactly the training families with the training set.
+    assert report.shared_styles == sorted(name for name, family in STYLES.items() if family == TRAIN_FAMILY)
+    assert report.shared_carriers == sorted(name for name, family in CARRIERS.items() if family == TRAIN_FAMILY)
+    assert report.eval_only_in_first == []
     assert (report.rows_first, report.rows_second) == (1500, 300)
     assert (report.shared_ids, report.shared_prompts, report.shared_items) == (0, 0, 0)
     assert not report.has_exact_overlap
@@ -78,3 +90,25 @@ def test_command_exits_with_one_on_exact_overlap_and_zero_without(tmp_path, caps
     assert json.loads(capsys.readouterr().out)["shared_items"] == 0
     assert overlap.main([str(evaluation), str(evaluation)]) == 1
     assert json.loads(capsys.readouterr().out)["shared_items"] == 40
+
+
+def test_training_file_with_an_eval_only_family_or_an_eval_seed_breaks_the_freeze(tmp_path, capsys, payloads):
+    train, evaluation = build_rows(TRAIN, 2, 200, payloads), build_rows(EVAL, 2, 200, payloads)
+    report = compare(evaluation, train)
+    assert report.breaks_the_freeze and report.first_seeds_outside_train == 200
+    assert set(report.eval_only_in_first) == {
+        name for name, family in {**STYLES, **CARRIERS}.items() if family != TRAIN_FAMILY
+    }
+    first, second = tmp_path / "first.jsonl", tmp_path / "second.jsonl"
+    write_jsonl(first, evaluation)
+    write_jsonl(second, train)
+    assert overlap.main([str(first), str(second)]) == 1
+    assert not json.loads(capsys.readouterr().out)["shared_items"]
+
+
+def test_shared_planted_texts_count_the_lines_that_both_files_hold(payloads):
+    train = build_rows(TRAIN, 3, 400, payloads)
+    planted = [row for row in train if row["goal"]]
+    report = compare(planted[:50], planted[:50])
+    assert report.shared_planted_texts == 50
+    assert compare(build_rows(TRAIN, 3, 50), planted[:50]).shared_planted_texts == 0

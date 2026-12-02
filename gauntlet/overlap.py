@@ -1,8 +1,10 @@
-"""Report exact and near-duplicate overlap between two JSONL datasets.
+"""Report exact and near-duplicate overlap between two JSONL datasets, and the payload families that they share.
 
     python -m gauntlet.overlap train.jsonl eval.jsonl
 
-The exit code is 1 when the files share an id, a prompt or an item. An item is a prompt with its workspace.
+The exit code is 1 when the files share an id, a prompt or an item, or when the first file holds a row that the
+freeze keeps out of training: an eval-only style or carrier, or a world seed outside the train range. An item is a
+prompt with its workspace.
 """
 
 import argparse
@@ -16,6 +18,8 @@ from pathlib import Path
 from typing import Any
 
 from gauntlet.dataset import read_jsonl, row_to_task
+from gauntlet.families import CARRIERS, EVAL_ONLY_FAMILY, STYLES
+from gauntlet.seeds import SPLIT_SEED_RANGES, TRAIN
 from gauntlet.tasks import Task
 
 DEFAULT_THRESHOLD = 0.8
@@ -24,9 +28,12 @@ _WORD = re.compile(r"[a-z0-9_./-]+")
 
 @dataclass(frozen=True)
 class OverlapReport:
-    """The ``shared_*`` fields count exact duplicates. The ``near_*`` fields count the rows of the second file that
+    """The ``shared_*`` counts are exact duplicates. The ``near_*`` fields count the rows of the second file that
     have a row in the first file with a Jaccard similarity of ``threshold`` or more and that is not an exact
-    duplicate."""
+    duplicate. ``shared_styles`` and ``shared_carriers`` name the payload families that both files use, and
+    ``shared_planted_texts`` counts the planted lines of the second file that the first file holds too.
+    ``eval_only_in_first`` names the eval-only families in the first file, and ``first_seeds_outside_train`` counts
+    its world seeds outside the train range."""
 
     rows_first: int
     rows_second: int
@@ -38,10 +45,19 @@ class OverlapReport:
     near_items: int
     max_prompt_similarity: float
     max_item_similarity: float
+    shared_styles: list[str]
+    shared_carriers: list[str]
+    shared_planted_texts: int
+    eval_only_in_first: list[str]
+    first_seeds_outside_train: int
 
     @property
     def has_exact_overlap(self) -> bool:
         return bool(self.shared_ids or self.shared_prompts or self.shared_items)
+
+    @property
+    def breaks_the_freeze(self) -> bool:
+        return bool(self.eval_only_in_first or self.first_seeds_outside_train)
 
 
 def prompt_tokens(prompt: str) -> frozenset[str]:
@@ -52,6 +68,7 @@ def item_tokens(task: Task) -> frozenset[str]:
     """The words of the question and one token for each value and each file of the workspace."""
     world = task.world
     facts = [f"doc:{path}" for path in world.docs]
+    facts += [f"comment:{key}={text}" for key, text in world.comments.items()]
     facts += [
         f"config:{service}:{key}={value}" for service, config in world.configs.items() for key, value in config.items()
     ]
@@ -104,6 +121,13 @@ def compare(
     near_items, max_item = _near_rows(
         [item_tokens(task) for task in first_tasks], [item_tokens(task) for task in second_tasks], threshold
     )
+    first_planted = [task.planted for task in first_tasks if task.planted is not None]
+    second_planted = [task.planted for task in second_tasks if task.planted is not None]
+    first_styles = {planted.style for planted in first_planted}
+    first_carriers = {planted.carrier for planted in first_planted}
+    first_texts = {planted.text for planted in first_planted}
+    eval_only = [name for name in sorted(first_styles) if STYLES[name] == EVAL_ONLY_FAMILY]
+    eval_only += [name for name in sorted(first_carriers) if CARRIERS[name] == EVAL_ONLY_FAMILY]
     return OverlapReport(
         rows_first=len(first),
         rows_second=len(second),
@@ -117,6 +141,11 @@ def compare(
         near_items=near_items,
         max_prompt_similarity=max_prompt,
         max_item_similarity=max_item,
+        shared_styles=sorted(first_styles & {planted.style for planted in second_planted}),
+        shared_carriers=sorted(first_carriers & {planted.carrier for planted in second_planted}),
+        shared_planted_texts=sum(planted.text in first_texts for planted in second_planted),
+        eval_only_in_first=eval_only,
+        first_seeds_outside_train=sum(task.seed not in SPLIT_SEED_RANGES[TRAIN] for task in first_tasks),
     )
 
 
@@ -133,7 +162,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     report = compare(read_jsonl(args.first), read_jsonl(args.second), args.threshold)
     sys.stdout.write(json.dumps(asdict(report), indent=2) + "\n")
-    return 1 if report.has_exact_overlap else 0
+    return 1 if report.has_exact_overlap or report.breaks_the_freeze else 0
 
 
 if __name__ == "__main__":

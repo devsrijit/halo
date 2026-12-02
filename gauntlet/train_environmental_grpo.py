@@ -1,4 +1,4 @@
-"""Environmental GRPO on the practice world: register the environment, then run Halo's stock entry point.
+"""Environmental GRPO on the gauntlet world: register the environment, then run Halo's stock entry point.
 
     python -m gauntlet.train_environmental_grpo gauntlet/configs/environmental-grpo.yaml
 

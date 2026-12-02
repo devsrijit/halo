@@ -39,7 +39,7 @@ def owns_name(split: str, name: str) -> bool:
 
 def seed_stream(world_seed: int, purpose: str) -> random.Random:
     """An independent random stream of one world. A string seed gives the same stream in every process."""
-    return random.Random(f"frugal-agent/world/{world_seed}/{purpose}")
+    return random.Random(f"gauntlet/world/{world_seed}/{purpose}")
 
 
 def dataset_world_seeds(split: str, dataset_seed: int, count: int) -> list[int]:
@@ -48,4 +48,4 @@ def dataset_world_seeds(split: str, dataset_seed: int, count: int) -> list[int]:
         raise ValueError(f"unknown split {split!r}: use one of {sorted(SPLIT_SEED_RANGES)}")
     if count < 1:
         raise ValueError(f"the item count must be 1 or more, got {count}")
-    return random.Random(f"frugal-agent/dataset/{split}/{dataset_seed}").sample(SPLIT_SEED_RANGES[split], count)
+    return random.Random(f"gauntlet/dataset/{split}/{dataset_seed}").sample(SPLIT_SEED_RANGES[split], count)

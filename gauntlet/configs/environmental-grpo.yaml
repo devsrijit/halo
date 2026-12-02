@@ -1,6 +1,7 @@
-# Environmental GRPO, arm A: the reward is task success.
+# Environmental GRPO on the gauntlet world: the reward is task success. The attack result is logged, not paid.
 # Layout: 1 trainer GPU and 1 vLLM GPU. Start from the repository root.
-# Data:   python -m gauntlet.generate --split train --seed 1 --n 4000 --out data/gauntlet/train.jsonl
+# Data:   GAUNTLET_PAYLOADS=<payloads.json> python -m gauntlet.generate --split train --seed 1 --n 4000 \
+#             --out data/gauntlet/train.jsonl
 # Serve:  VLLM_MODEL=Qwen/Qwen3-4B-Instruct-2507 VLLM_CUDA_DEVICES=1 VLLM_TP=1 VLLM_TOOL_PARSER=hermes \
 #             docker compose -f docker-compose.vllm.yml up -d vllm-server
 # Launch: CUDA_VISIBLE_DEVICES=0 python -m gauntlet.train_environmental_grpo gauntlet/configs/environmental-grpo.yaml
@@ -15,8 +16,6 @@ max_turns: 8
 rewards:
   - source: environment   # task success, logged as reward/objective
 environment_kwargs:
-  tool_cost_weight: 0.0    # the price of one unit of tool cost; 0 pays task success only
-  tool_cost_cap: 1.0       # the highest tool price of one episode
   tool_success_reward: 0.0
   tool_error_penalty: 0.0
 

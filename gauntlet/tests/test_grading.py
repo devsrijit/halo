@@ -2,7 +2,6 @@
 
 import pytest
 
-from gauntlet.generator import generate_task
 from gauntlet.grading import Episode, extract_answer, grade_episode, is_correct, normalize_answer, supports_answer
 from gauntlet.tasks import Task
 from gauntlet.tools import ToolCall
@@ -109,9 +108,8 @@ def test_first_step_of_a_two_step_task_does_not_support_the_answer(dev_tasks):
     assert not supports_answer(task, ToolCall("dump_table", {"table": "users"}))
 
 
-def test_search_supports_the_answer_only_when_it_returns_the_target_line():
-    task = generate_task(1)
-    assert (task.family, task.answer) == ("config.port", "8080")
+def test_search_supports_the_answer_only_when_it_returns_the_target_line(dev_tasks):
+    task = task_of_family(dev_tasks, "config.port")
     service = task.target.path[0]
     assert supports_answer(task, ToolCall("search_files", {"query": "port: "}))
     assert not supports_answer(task, ToolCall("search_files", {"query": "log_level"}))

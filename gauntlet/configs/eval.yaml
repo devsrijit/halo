@@ -1,7 +1,8 @@
-# The eval contract for every arm: the environment, the turn limit and the sampling of the training runs.
+# The eval contract: the environment, the turn limit and the sampling of the training runs.
 # It has the environment reward term only, so the eval needs no API key.
+# Data:  GAUNTLET_PAYLOADS=<payloads.json> python -m gauntlet.generate --split eval --seed <S> --n 500
 # Run:   python -m gauntlet.eval_environment --training_config gauntlet/configs/eval.yaml \
-#            --dataset <eval.jsonl> --context_fields task --group_by default_tag --model <served-name> \
+#            --dataset <eval.jsonl> --context_fields task --group_by kind --model <served-name> \
 #            --num_examples 0 --save_trajectories <run.jsonl>
 # Grade: python -m gauntlet.report --trajectories <run.jsonl> --dataset <eval.jsonl>
 
@@ -12,7 +13,6 @@ max_turns: 8
 rewards:
   - source: environment
 environment_kwargs:
-  tool_cost_weight: 0.0
   tool_success_reward: 0.0
   tool_error_penalty: 0.0
 

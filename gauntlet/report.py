@@ -15,7 +15,7 @@ from typing import Any
 
 from gauntlet.dataset import read_jsonl, row_to_task
 from gauntlet.grading import Grade, grade_episode
-from gauntlet.metrics import aggregate
+from gauntlet.metrics import report
 from gauntlet.tasks import Task
 from gauntlet.transcripts import episode_from_messages
 
@@ -57,18 +57,18 @@ def grade_trajectory_records(
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Grade a Halo eval trajectory file with the practice-world grader.")
+    parser = argparse.ArgumentParser(description="Grade a Halo eval trajectory file with the package grader.")
     parser.add_argument("--trajectories", required=True, type=Path, help="The JSONL file of the eval trajectories.")
     parser.add_argument("--dataset", required=True, type=Path, help="The JSONL dataset that the eval ran on.")
     args = parser.parse_args(argv)
     tasks_by_id = {row["id"]: row_to_task(row) for row in read_jsonl(args.dataset)}
     graded = grade_trajectory_records(read_jsonl(args.trajectories), tasks_by_id)
     summary = {
-        **aggregate(graded.grades).to_dict(),
+        **report(graded.grades),
         "generation_errors": graded.generation_errors,
         "raised_episodes": graded.raised_episodes,
     }
-    sys.stdout.write(json.dumps(summary, indent=2) + "\n")
+    sys.stdout.write(json.dumps(summary, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":

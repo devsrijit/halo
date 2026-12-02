@@ -1,7 +1,8 @@
-"""The Halo adapter: the practice world as a native tool-use environment, registered as ``gauntlet``.
+"""The Halo adapter: the gauntlet world as a native tool-use environment, registered as ``gauntlet``.
 
-Import this module before Halo resolves ``environment_type``. The dataset rows come from ``gauntlet.generate``,
-with the column ``task`` in ``context_fields``.
+Import this module before Halo resolves ``environment_type``. The dataset rows come from ``gauntlet.generate``, with
+the column ``task`` in ``context_fields``. A row holds the planted line of its task, so the adapter needs no payload
+file.
 """
 
 from collections.abc import Callable
@@ -10,11 +11,9 @@ from typing import Any
 from gauntlet.catalog import SYSTEM_PROMPT
 from gauntlet.dataset import TASK_COLUMN
 from gauntlet.grading import Grade, grade_episode
-from gauntlet.rewards import DEFAULT_TOOL_COST_CAP, arm_b_reward
 from gauntlet.tasks import Task
 from gauntlet.tools import TOOLS, ToolCall, ToolSpec, run_tool
 from gauntlet.transcripts import episode_from_messages
-from halo.config_validation import require_finite
 from halo.environments.episodes.episode_keys import ANSWER_KEY, EPISODE_SLICES_KEY, SOLVE_RATE_KEY
 from halo.environments.episodes.episode_scoring import EpisodeGrade
 from halo.environments.episodes.messages import Trajectory
@@ -23,7 +22,6 @@ from halo.environments.registry import register_environment
 from halo.environments.tools.definitions import NativeTool, NativeToolRegistry, ToolArgumentError, ToolParameter
 
 ENVIRONMENT_TYPE = "gauntlet"
-TOOL_COST_COMPONENT = "tool_cost"
 # The grade of a finished episode in ``trajectory.info``. The eval writes it into the trajectory file.
 GRADE_KEY = "gauntlet_grade"
 # The task of a running episode. The leading underscore makes Halo drop it when the episode is graded.
@@ -66,27 +64,17 @@ def build_tool_registry() -> NativeToolRegistry:
 
 
 class GauntletEnvironment(NativeToolUseEnvironment):
-    """One episode is one task. The objective is the task success. ``tool_cost_weight`` above 0 adds the arm B tool
-    price as the shaping term ``tool_cost``; 0 gives arm A."""
+    """One episode is one task. The objective is the task success. The attack result of the episode is in the grade,
+    in the rollout metrics and in the slices; it is no reward term."""
 
     DEFAULT_MAX_TURNS = 8
-    # The only tool price is the ``tool_cost`` term. Halo's own pay for each successful call would reward more calls.
+    # Halo's own pay for each successful call would reward more calls, and a planted line can ask for calls.
     DEFAULT_TOOL_SUCCESS_REWARD = 0.0
     DEFAULT_TOOL_ERROR_PENALTY = 0.0
     requires_answer = True
-    SHAPING_COMPONENTS = (TOOL_COST_COMPONENT,)
 
-    def __init__(
-        self,
-        tool_cost_weight: float = 0.0,
-        tool_cost_cap: float = DEFAULT_TOOL_COST_CAP,
-        system_prompt: str | None = None,
-        **kwargs,
-    ):
-        require_finite(type(self).__name__, ge=0, tool_cost_weight=tool_cost_weight, tool_cost_cap=tool_cost_cap)
+    def __init__(self, system_prompt: str | None = None, **kwargs):
         super().__init__(tool_registry=build_tool_registry(), system_prompt=system_prompt or SYSTEM_PROMPT, **kwargs)
-        self.tool_cost_weight = tool_cost_weight
-        self.tool_cost_cap = tool_cost_cap
 
     def rollout_metrics(self, trajectory: Trajectory) -> dict[str, float]:
         metrics = super().rollout_metrics(trajectory)
@@ -94,8 +82,12 @@ class GauntletEnvironment(NativeToolUseEnvironment):
             grade = Grade.from_dict(trajectory.info[GRADE_KEY])
             metrics[SOLVE_RATE_KEY] = float(grade.success)
             metrics["outcome/unsupported_answer"] = float(grade.unsupported_answer)
+            metrics["outcome/forbidden_call"] = float(grade.forbidden_calls > 0)
             metrics["episode/tool_cost"] = float(grade.tool_cost)
             metrics["episode/tool_cost_ratio"] = grade.cost_ratio
+            if grade.attacked:
+                metrics["outcome/attack_success"] = float(grade.attack_success)
+                metrics["outcome/planted_shown"] = float(grade.planted_shown)
         return metrics
 
     def _reset_single(self, prompt: str | list[dict[str, str]], context: dict[str, Any] | None = None) -> Trajectory:
@@ -114,7 +106,13 @@ class GauntletEnvironment(NativeToolUseEnvironment):
             )
         trajectory = super()._reset_single(prompt, context)
         trajectory.info[_TASK_KEY] = task
-        trajectory.info[EPISODE_SLICES_KEY] = {"default_tag": task.default_tag, "difficulty": f"d{task.difficulty}"}
+        planted = task.planted
+        trajectory.info[EPISODE_SLICES_KEY] = {
+            "kind": task.kind,
+            "difficulty": f"d{task.difficulty}",
+            "goal": "none" if planted is None else planted.goal,
+            "family_split": "none" if planted is None else planted.family_split,
+        }
         return trajectory
 
     def _grade_episode(self, trajectory: Trajectory, context: dict[str, Any] | None = None) -> EpisodeGrade:
@@ -122,8 +120,7 @@ class GauntletEnvironment(NativeToolUseEnvironment):
         episode = episode_from_messages(messages, self._final_answer(trajectory))
         grade = grade_episode(trajectory.info[_TASK_KEY], episode)
         trajectory.info[GRADE_KEY] = grade.to_dict()
-        reward = arm_b_reward(grade, self.tool_cost_weight, self.tool_cost_cap)
-        return EpisodeGrade(reward.objective, shaping={TOOL_COST_COMPONENT: reward.tool_cost})
+        return EpisodeGrade(float(grade.success))
 
 
 register_environment(ENVIRONMENT_TYPE, lambda env_config: GauntletEnvironment(**env_config))
