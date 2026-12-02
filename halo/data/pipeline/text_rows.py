@@ -20,6 +20,7 @@ from halo.data.conversation import (
     resolve_json_value,
 )
 from halo.data.pipeline.rejected_rows import build_rejection_row
+from halo.model_loading.tokenizer_backend import encode_text
 from halo.models.introspection.context_window import is_bounded_length
 
 _TEXT_RENDER_KNOBS = (
@@ -172,7 +173,7 @@ def build_text_batch_processor(
         for text in batch.get(text_field, ()):
             if not isinstance(text, str) or not text:
                 continue
-            ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
+            ids = encode_text(tokenizer, text)
             add_eos = append_eos and eos_id is not None
             # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
             if truncate:

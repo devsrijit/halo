@@ -1,10 +1,15 @@
 """Pluggable text→ids backend for dataset tokenization: ``hf`` (default), or ``gigatoken`` (optional extra), a proxy
-encoding through gigatoken's Rust encoder after verifying on a probe set that both produce identical ids."""
+encoding through gigatoken's Rust encoder after verifying on a probe set that both produce identical ids. Also the
+offsets-free encode of a raw-text document."""
 
 from __future__ import annotations
 
 import logging
 from typing import TYPE_CHECKING, Any, Literal, get_args
+
+from transformers import PreTrainedTokenizerBase, TokenizersBackend
+from transformers.tokenization_utils_base import TruncationStrategy
+from transformers.utils import PaddingStrategy
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizer
@@ -141,3 +146,36 @@ def install_processor_backend(processor: Any, backend: str) -> Any:
         raise ValueError(f"tokenizer_backend={backend!r} requires a processor with a .tokenizer attribute.")
     processor.tokenizer = resolve_tokenizer_backend(tokenizer, backend)
     return processor
+
+
+def _is_stock_fast_tokenizer(tokenizer: Any) -> bool:
+    """Whether ``tokenizer(text)`` is transformers' own fast call: a ``TokenizersBackend`` whose class overrides neither
+    ``__call__`` nor ``_encode_plus``. Read off ``type()``, not ``isinstance()``: the gigatoken proxy reports its
+    wrapped tokenizer's class."""
+    cls = type(tokenizer)
+    return (
+        issubclass(cls, TokenizersBackend)
+        and cls.__call__ is PreTrainedTokenizerBase.__call__
+        and cls._encode_plus is TokenizersBackend._encode_plus
+    )
+
+
+def encode_text(tokenizer: PreTrainedTokenizer, text: str) -> list[int]:
+    """The ``input_ids`` of ``tokenizer(text, add_special_tokens=False, truncation=False)``. A stock fast tokenizer
+    encodes through its backend's offsets-free call, which runs the same encoder without the character offsets that
+    call computes and no row reads; any other tokenizer takes its own call."""
+    if not _is_stock_fast_tokenizer(tokenizer):
+        return tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
+    # The per-call backend state transformers sets before it encodes: an earlier call may have left any of it on.
+    tokenizer.set_truncation_and_padding(
+        padding_strategy=PaddingStrategy.DO_NOT_PAD,
+        truncation_strategy=TruncationStrategy.DO_NOT_TRUNCATE,
+        max_length=None,
+        stride=0,
+        pad_to_multiple_of=None,
+        padding_side=None,
+    )
+    backend = tokenizer.backend_tokenizer
+    if backend.encode_special_tokens != tokenizer.split_special_tokens:
+        backend.encode_special_tokens = tokenizer.split_special_tokens
+    return backend.encode_batch_fast([text], add_special_tokens=False)[0].ids
