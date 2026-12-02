@@ -13,12 +13,10 @@ logger = logging.getLogger(__name__)
 _HIGH_REJECTION_WARN_FRACTION = 0.5
 
 
-def build_rejection_row(tokenizer=None, **tokenizer_kwargs) -> dict[str, list]:
+def build_rejection_row(tokenizer, **tokenizer_kwargs) -> dict[str, list]:
     """The typed row a tokenizing map emits for a dropped row, each column a one-element list of the real type. Never
     ``None`` or ``[]``: a worker whose first batch is all rejected would infer a ``null`` column and fail casting the
     real batches. :func:`is_valid_example` drops it on the ``[0]`` attention mask."""
-    if tokenizer is None:
-        return {"input_ids": [0], "attention_mask": [0]}
     sample = tokenizer("sample", **tokenizer_kwargs)
     return {key: [0] if key == "attention_mask" else (list(values[:1]) or [0]) for key, values in sample.items()}
 

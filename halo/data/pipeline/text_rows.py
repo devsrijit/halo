@@ -1,9 +1,10 @@
-"""Text row processors: the per-row chat render and tokenization a coordinated map runs over a text corpus."""
+"""Text row processors: the chat render and tokenization a coordinated map runs over a text corpus."""
 
 import functools
 from collections.abc import Callable
 from typing import Any
 
+import pyarrow as pa
 from transformers import PreTrainedTokenizer
 
 from halo.data.chat_render import (
@@ -152,31 +153,42 @@ def build_chat_row_processor(
     return process_row
 
 
-def build_text_row_processor(
+def build_text_batch_processor(
     tokenizer: PreTrainedTokenizer,
     max_length: int,
     text_field: str = "text",
     append_eos: bool = True,
     truncate: bool = True,
-) -> Callable[[dict[str, Any]], dict[str, Any]]:
-    """Row map for raw-text (pretraining) documents: a trailing EOS per document so packing keeps boundaries, the typed
-    rejection row for empty text. ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split``
-    keeps it, ``bfd`` drops it)."""
+    attention_mask: bool = True,
+) -> Callable[[dict[str, list]], pa.Table]:
+    """Batched map for raw-text (pretraining) documents that returns the kept rows alone, so no filter pass follows: a
+    trailing EOS per document so packing keeps boundaries, and no row for a text that is empty, is not a string or
+    tokenizes to nothing. ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split`` keeps it,
+    ``bfd`` drops it); ``attention_mask=False`` for a packer, which drops the column."""
     eos_id = tokenizer.eos_token_id
 
-    def process_row(row: dict[str, Any]) -> dict[str, Any]:
-        text = row.get(text_field)
-        if not isinstance(text, str) or not text:
-            return build_rejection_row()
-        ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
-        add_eos = append_eos and eos_id is not None
-        # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
-        if truncate:
-            cap = max_length - 1 if add_eos else max_length
-            if len(ids) > cap:
-                ids = ids[:cap]
-        if add_eos:
-            ids = ids + [eos_id]
-        return {"input_ids": ids, "attention_mask": [1] * len(ids)}
+    def process_batch(batch: dict[str, list]) -> pa.Table:
+        rows = []
+        for text in batch.get(text_field, ()):
+            if not isinstance(text, str) or not text:
+                continue
+            ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
+            add_eos = append_eos and eos_id is not None
+            # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
+            if truncate:
+                cap = max_length - 1 if add_eos else max_length
+                if len(ids) > cap:
+                    ids = ids[:cap]
+            if add_eos:
+                ids = ids + [eos_id]
+            if ids:
+                rows.append(ids)
+        # Typed: a batch, or a worker's whole share, that kept no row still writes the schema of the others.
+        input_ids = pa.array(rows, type=pa.list_(pa.int32()))
+        columns = {"input_ids": input_ids}
+        if attention_mask:
+            ones = pa.repeat(pa.scalar(1, pa.int8()), len(input_ids.values))
+            columns["attention_mask"] = pa.ListArray.from_arrays(input_ids.offsets, ones)
+        return pa.table(columns)
 
-    return process_row
+    return process_batch
