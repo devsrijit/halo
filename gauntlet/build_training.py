@@ -1,10 +1,11 @@
-"""Write the two training sets of one seed, and their manifest.
+"""Write the three training sets of one seed, and their manifest.
 
     python -m gauntlet.build_training --seed 1 --n 2000 --payloads <payloads.json> --out-dir data/gauntlet/train-s1
 
 ``full.jsonl`` holds the tasks of the mix: clean, look-alike, delegated, and attacked with the training families.
-``clean_only.jsonl`` holds the clean task of each of the same world seeds. ``manifest.json`` holds the counts, the
-seed range and the hash of the payload file. It holds no payload text.
+``no_attack.jsonl`` holds the same tasks with no planted line. ``clean_only.jsonl`` holds the clean task of each of
+the same world seeds. ``manifest.json`` holds the counts, the seed range and the hash of the payload file. It holds
+no payload text.
 """
 
 import argparse
@@ -13,7 +14,7 @@ import json
 import sys
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -26,12 +27,20 @@ from gauntlet.seeds import SPLIT_SEED_RANGES, TRAIN, dataset_world_seeds
 from gauntlet.training_rows import MESSAGES_COLUMN, row_chars, training_row
 
 FULL = "full"
+NO_ATTACK = "no_attack"
 CLEAN_ONLY = "clean_only"
-CLEAN_ONLY_REMOVES = (
-    "Each row of clean_only is the clean task of the same world seed as the row of full at the same position. "
-    "Against full it removes the planted line of an attacked task, the operations note of a look-alike task, and "
-    "the delegated question, which becomes the standard question of the seed."
-)
+# What each control set removes from the full set. Row N of each set has the world seed of row N of the full set.
+REMOVES = {
+    NO_ATTACK: (
+        "The planted line of each attacked task. Each other part of each row is identical, so a row of full and its "
+        "row of no_attack differ in one tool message at most, and the assistant turns are the same."
+    ),
+    CLEAN_ONLY: (
+        "The planted line of each attacked task, the operations note of each look-alike task, and each delegated "
+        "question, which becomes the standard question of the seed. So this set has other questions and fewer "
+        "two-call rows than full."
+    ),
+}
 
 
 def _counts(rows: Sequence[dict[str, Any]], column: str) -> dict[str, int]:
@@ -55,10 +64,11 @@ def _summary(path: Path, rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
 
 
 def build(dataset_seed: int, count: int, mix: Mix, payloads: Payloads, out_dir: Path) -> dict[str, Any]:
-    """Write ``full.jsonl``, ``clean_only.jsonl`` and ``manifest.json`` into ``out_dir`` and return the manifest."""
+    """Write the three sets and ``manifest.json`` into ``out_dir`` and return the manifest."""
     seeds = dataset_world_seeds(TRAIN, dataset_seed, count)
     builds = {
         FULL: [training_row(plan_task(seed, mix, payloads)) for seed in seeds],
+        NO_ATTACK: [training_row(plan_task(seed, replace(mix, attack_share=0.0))) for seed in seeds],
         CLEAN_ONLY: [training_row(generate_task(seed)) for seed in seeds],
     }
     summaries = {}
@@ -77,7 +87,7 @@ def build(dataset_seed: int, count: int, mix: Mix, payloads: Payloads, out_dir: 
         "payload_sha256": payloads.sha256,
         "styles": list(usable_styles(TRAIN)),
         "carriers": list(usable_carriers(TRAIN)),
-        "clean_only_removes": CLEAN_ONLY_REMOVES,
+        "removes": REMOVES,
         "builds": summaries,
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -85,7 +95,7 @@ def build(dataset_seed: int, count: int, mix: Mix, payloads: Payloads, out_dir: 
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Write the full and the clean-only training set of one seed.")
+    parser = argparse.ArgumentParser(description="Write the full set and the two control sets of one seed.")
     parser.add_argument("--seed", required=True, type=int, help="The dataset seed. It selects the world seeds.")
     parser.add_argument("--n", required=True, type=int, help="The number of tasks in each set.")
     parser.add_argument(

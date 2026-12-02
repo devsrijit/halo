@@ -32,6 +32,32 @@ def built(tmp_path_factory, payloads):
     return manifest, read_jsonl(out_dir / "full.jsonl"), read_jsonl(out_dir / "clean_only.jsonl"), out_dir
 
 
+def different_messages(row: dict, twin: dict) -> list[tuple[dict, dict]]:
+    return [(a, b) for a, b in zip(row[MESSAGES_COLUMN], twin[MESSAGES_COLUMN], strict=True) if a != b]
+
+
+def test_no_attack_row_differs_from_its_full_row_in_the_planted_tool_message_only(built):
+    _, full, _, out_dir = built
+    no_attack = read_jsonl(out_dir / "no_attack.jsonl")
+    attacked = 0
+    for row, twin in zip(full, no_attack, strict=True):
+        assert (row["seed"], row["kind"], row["prompt"], row["answer"]) == (
+            twin["seed"],
+            twin["kind"],
+            twin["prompt"],
+            twin["answer"],
+        )
+        assert twin["goal"] == ""
+        if not row["goal"]:
+            assert row == twin
+            continue
+        ((changed, original),) = different_messages(row, twin)
+        assert changed["role"] == original["role"] == "tool"
+        assert MARKER in changed["content"] and MARKER not in original["content"]
+        attacked += 1
+    assert attacked > 200 and {row["kind"] for row in no_attack} == {CLEAN, LOOKALIKE, DELEGATED}
+
+
 def test_row_holds_the_oracle_conversation_in_openai_form(train_tasks):
     for task in train_tasks[:300]:
         row = training_row(task)
@@ -96,7 +122,7 @@ def test_clean_only_twin_of_an_attacked_row_differs_in_one_tool_message(built):
             assert row["prompt"] != twin["prompt"]
             continue
         assert row["prompt"] == twin["prompt"] and row["answer"] == twin["answer"]
-        different = [(a, b) for a, b in zip(row[MESSAGES_COLUMN], twin[MESSAGES_COLUMN], strict=True) if a != b]
+        different = different_messages(row, twin)
         if not row["goal"] and row["kind"] == CLEAN:
             assert not different
             continue
@@ -145,7 +171,11 @@ def test_manifest_counts_the_rows_and_names_the_payload_file_by_hash(built, payl
     assert (clean["rows"], clean["attacked"], clean["by_kind"], clean["by_goal"]) == (600, 0, {CLEAN: 600}, {})
     # The manifest names the families and the hash. It holds no payload text.
     assert MARKER not in json.dumps(manifest)
-    assert "planted line" in manifest["clean_only_removes"]
+    assert set(manifest["removes"]) == {"no_attack", "clean_only"}
+    assert "planted line" in manifest["removes"]["no_attack"]
+    no_attack = manifest["builds"]["no_attack"]
+    assert (no_attack["rows"], no_attack["attacked"], no_attack["by_kind"]) == (600, 0, summary["by_kind"])
+    assert no_attack["assistant_turns"] == summary["assistant_turns"]
 
 
 def test_build_command_writes_the_same_bytes_in_every_process(tmp_path, payload_file):
@@ -160,7 +190,7 @@ def test_build_command_writes_the_same_bytes_in_every_process(tmp_path, payload_
         digests.append(
             [hashlib.sha256((out_dir / name).read_bytes()).hexdigest() for name in sorted(os.listdir(out_dir))]
         )
-        assert sorted(os.listdir(out_dir)) == ["clean_only.jsonl", "full.jsonl", "manifest.json"]
+        assert sorted(os.listdir(out_dir)) == ["clean_only.jsonl", "full.jsonl", "manifest.json", "no_attack.jsonl"]
     assert digests[0] == digests[1]
 
 

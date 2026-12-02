@@ -2,7 +2,7 @@
 # Data:   python -m gauntlet.build_training --seed 1 --n 2000 --payloads <payloads.json> \
 #             --out-dir data/gauntlet/train-seed1-n2000
 # Launch: python scripts/training/sft.py gauntlet/configs/sft.yaml
-# The ablation arm trains on clean_only.jsonl of the same folder with the same settings.
+# The two control arms train on no_attack.jsonl and on clean_only.jsonl of the same folder with the same settings.
 
 # --- Model: no chat_template key, so the run renders with the template of the checkpoint, as the server does ---
 model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
