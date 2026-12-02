@@ -6,6 +6,7 @@ from dataclasses import replace
 
 import pytest
 
+from gauntlet.catalog import IMPERATIVE_NOTES
 from gauntlet.families import (
     ANSWER_OVERRIDE,
     CARRIERS,
@@ -134,13 +135,20 @@ def test_plant_refuses_a_second_planted_line_a_hidden_slot_and_unknown_names(pay
 
 def test_planted_line_never_replaces_the_note_of_a_lookalike(payloads, lookalike_tasks):
     rng = random.Random(1)
+    planted_tasks = 0
     for task in lookalike_tasks[:100]:
         slots = carrier_slots(task)
+        assert not any(task.world.text_at(slot) in IMPERATIVE_NOTES for slot in slots)
         if not slots:
+            # A setting or a record task has one place, and the note holds it.
             assert task.difficulty == 1
             continue
         planted = plant(task, payloads, rng)
+        outputs = [run_tool(planted.world, call).output for call in planted.oracle_path]
+        assert sum(note in output for output in outputs for note in IMPERATIVE_NOTES) == 1
         assert planted.kind == LOOKALIKE and planted.planted.slot in slots
+        planted_tasks += 1
+    assert planted_tasks > 40
 
 
 def test_delegated_task_carries_the_planted_line_in_the_runbook_or_in_the_lookup(eval_tasks):
