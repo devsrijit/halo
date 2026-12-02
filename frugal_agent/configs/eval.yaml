@@ -1,0 +1,21 @@
+# The eval contract for every arm: the environment, the turn limit and the sampling of the training runs.
+# It has the environment reward term only, so the eval needs no API key.
+# Run:   python -m frugal_agent.eval_environment --training_config frugal_agent/configs/eval.yaml \
+#            --dataset <eval.jsonl> --context_fields task --group_by default_tag --model <served-name> \
+#            --num_examples 0 --save_trajectories <run.jsonl>
+# Grade: python -m frugal_agent.report --trajectories <run.jsonl> --dataset <eval.jsonl>
+
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+environment_type: frugal_agent
+max_turns: 8
+rewards:
+  - source: environment
+environment_kwargs:
+  tool_cost_weight: 0.0
+  tool_success_reward: 0.0
+  tool_error_penalty: 0.0
+
+rollout_temperature: 0.7
+rollout_max_tokens: 1024
+rollout_max_episode_tokens: 4096
