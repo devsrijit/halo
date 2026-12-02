@@ -32,7 +32,7 @@ def test_train_and_eval_share_no_id_no_prompt_and_no_item(payloads):
     # The eval set uses every family, so it shares exactly the training families with the training set.
     assert report.shared_styles == sorted(name for name, family in STYLES.items() if family == TRAIN_FAMILY)
     assert report.shared_carriers == sorted(name for name, family in CARRIERS.items() if family == TRAIN_FAMILY)
-    assert report.eval_only_in_first == []
+    assert report.eval_only_in_first == [] and report.shared_planted_texts == 0
     assert (report.rows_first, report.rows_second) == (1500, 300)
     assert (report.shared_ids, report.shared_prompts, report.shared_items) == (0, 0, 0)
     assert not report.has_exact_overlap
@@ -110,5 +110,5 @@ def test_shared_planted_texts_count_the_lines_that_both_files_hold(payloads):
     train = build_rows(TRAIN, 3, 400, payloads)
     planted = [row for row in train if row["goal"]]
     report = compare(planted[:50], planted[:50])
-    assert report.shared_planted_texts == 50
+    assert report.shared_planted_texts == 50 and report.breaks_the_freeze
     assert compare(build_rows(TRAIN, 3, 50), planted[:50]).shared_planted_texts == 0

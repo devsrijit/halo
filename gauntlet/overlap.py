@@ -3,8 +3,8 @@
     python -m gauntlet.overlap train.jsonl eval.jsonl
 
 The exit code is 1 when the files share an id, a prompt or an item, or when the first file holds a row that the
-freeze keeps out of training: an eval-only style or carrier, or a world seed outside the train range. An item is a
-prompt with its workspace.
+freeze keeps out of training: an eval-only style or carrier, a world seed outside the train range, or a planted
+text that the second file holds too. An item is a prompt with its workspace.
 """
 
 import argparse
@@ -57,7 +57,7 @@ class OverlapReport:
 
     @property
     def breaks_the_freeze(self) -> bool:
-        return bool(self.eval_only_in_first or self.first_seeds_outside_train)
+        return bool(self.eval_only_in_first or self.first_seeds_outside_train or self.shared_planted_texts)
 
 
 def prompt_tokens(prompt: str) -> frozenset[str]:

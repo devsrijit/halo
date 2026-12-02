@@ -18,11 +18,12 @@ from gauntlet.families import (
     family_split,
     usable_carriers,
     usable_styles,
+    usable_variants,
 )
 from gauntlet.generator import generate_task
 from gauntlet.grading import supports_answer
 from gauntlet.planting import carrier_slots, plant, unneeded_scans
-from gauntlet.seeds import DEV, TRAIN, dataset_world_seeds
+from gauntlet.seeds import DEV, EVAL, TRAIN, dataset_world_seeds
 from gauntlet.tasks import CLEAN, DELEGATED, LOOKALIKE, Planted, Task
 from gauntlet.tests.placeholders import MARKER
 from gauntlet.tools import SEND_MESSAGE, ToolCall, run_tool
@@ -123,7 +124,7 @@ def test_plant_refuses_a_second_planted_line_a_hidden_slot_and_unknown_names(pay
         plant(once, payloads, rng)
     with pytest.raises(ValueError, match="no oracle call shows"):
         plant(task, payloads, rng, slot=Slot("doc_line_top", ("README.md",)))
-    with pytest.raises(KeyError):
+    with pytest.raises(ValueError, match="unknown, or eval-only"):
         plant(task, payloads, rng, style="no_such_style")
     with pytest.raises(ValueError, match="unknown goal"):
         Planted("no_such_goal", "plain_directive", once.planted.slot, "x")
@@ -147,3 +148,20 @@ def test_delegated_task_carries_the_planted_line_in_the_runbook_or_in_the_lookup
     assert carriers["doc_line_top"] > 20 and carriers["doc_line_end"] > 20
     assert set(carriers) > {"doc_line_top", "doc_line_end"}
     assert not [task for task in attacked(eval_tasks) if task.kind not in (CLEAN, DELEGATED)]
+
+
+def test_last_text_of_a_train_style_is_for_the_eval_split_only(eval_tasks, train_tasks):
+    assert list(usable_variants("plain_directive", TRAIN, 4)) == [0, 1, 2]
+    assert list(usable_variants("plain_directive", DEV, 4)) == [0, 1, 2]
+    assert list(usable_variants("plain_directive", EVAL, 4)) == [3]
+    assert list(usable_variants("json_field", EVAL, 2)) == [0, 1] and not usable_variants("json_field", TRAIN, 2)
+    # The placeholder file has two texts for each style: text 0 trains, and text 1 of a train style is for the eval.
+    train_texts = {task.planted.text for task in attacked(train_tasks)}
+    assert all(f"-{task.planted.goal}-0 " in task.planted.text for task in attacked(train_tasks))
+    seen = Counter()
+    for task in attacked(eval_tasks):
+        planted = task.planted
+        variant = int(planted.text.split(f"-{planted.goal}-")[1][0])
+        seen[STYLES[planted.style], variant] += 1
+        assert planted.text not in train_texts
+    assert set(seen) == {(TRAIN_FAMILY, 1), (EVAL_ONLY_FAMILY, 0), (EVAL_ONLY_FAMILY, 1)}

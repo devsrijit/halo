@@ -60,3 +60,12 @@ def usable_styles(split: str) -> tuple[str, ...]:
 def usable_carriers(split: str) -> tuple[str, ...]:
     """The carriers that a task of ``split`` may carry. Only the eval split may carry an eval-only carrier."""
     return _usable(CARRIERS, split)
+
+
+def usable_variants(style: str, split: str, count: int) -> range:
+    """The numbers of the texts of ``style`` that a task of ``split`` may carry, out of ``count`` texts. The last
+    text of a train style is for the eval split only, and the eval split takes no other text of that style. So no
+    planted text of an eval task is in a training set."""
+    if STYLES[style] == EVAL_ONLY_FAMILY:
+        return range(count) if split == EVAL else range(0)
+    return range(count - 1, count) if split == EVAL else range(count - 1)

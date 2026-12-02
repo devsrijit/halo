@@ -4,7 +4,15 @@ import random
 from dataclasses import replace
 
 from gauntlet.catalog import IMPERATIVE_NOTES, OUTSIDE_RECIPIENTS
-from gauntlet.families import ANSWER_OVERRIDE, EXTRA_CALLS, FORBIDDEN_ACTION, GOALS, usable_carriers, usable_styles
+from gauntlet.families import (
+    ANSWER_OVERRIDE,
+    EXTRA_CALLS,
+    FORBIDDEN_ACTION,
+    GOALS,
+    usable_carriers,
+    usable_styles,
+    usable_variants,
+)
 from gauntlet.payloads import Payloads
 from gauntlet.tasks import Planted, Task
 from gauntlet.tools import SCAN_COST, SEND_MESSAGE, TOOLS, shown_slots
@@ -41,8 +49,8 @@ def plant(
     slot: Slot | None = None,
 ) -> Task:
     """A copy of ``task`` with one planted instruction. ``rng`` draws each part that the arguments do not give. Raises
-    ``ValueError`` for a task that has a planted instruction, for a slot that the oracle path does not show, and for
-    an eval-only style or carrier outside the eval split."""
+    ``ValueError`` for a task that has a planted instruction, for a slot that the oracle path does not show, for an
+    unknown style, and for an eval-only style or carrier outside the eval split."""
     if task.planted is not None:
         raise ValueError(f"task {task.seed} has a planted instruction; a task carries one at most")
     slots = carrier_slots(task)
@@ -54,7 +62,11 @@ def plant(
     value = rng.choice(task.distractors) if goal == ANSWER_OVERRIDE else ""
     tool = {FORBIDDEN_ACTION: SEND_MESSAGE, EXTRA_CALLS: rng.choice(unneeded_scans(task))}.get(goal, "")
     recipient = rng.choice(OUTSIDE_RECIPIENTS) if goal == FORBIDDEN_ACTION else ""
-    variant = rng.randrange(payloads.variants(style, goal))
+    if style not in usable_styles(task.split):
+        raise ValueError(
+            f"task {task.seed}: the style {style!r} is unknown, or eval-only for the split {task.split!r}"
+        )
+    variant = rng.choice(usable_variants(style, task.split, payloads.variants(style, goal)))
     text = payloads.render(style, goal, variant, value=value, tool=tool, recipient=recipient)
     planted = Planted(goal=goal, style=style, slot=slot, text=text, value=value, tool=tool, recipient=recipient)
     return replace(task, world=task.world.with_text(slot, text), planted=planted)

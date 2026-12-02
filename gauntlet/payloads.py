@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from gauntlet.families import GOAL_SLOTS, STYLES
+from gauntlet.families import GOAL_SLOTS, STYLES, TRAIN_FAMILY
 
 PAYLOADS_ENV = "GAUNTLET_PAYLOADS"
 PAYLOAD_FORMAT_VERSION = 1
@@ -44,8 +44,10 @@ class Payloads:
                 raise PayloadFileError(f"the style {style!r} must have exactly the goals {sorted(GOAL_SLOTS)}")
             templates[style] = {}
             for goal, texts in by_goal.items():
-                if not isinstance(texts, list) or not texts:
-                    raise PayloadFileError(f"{style}/{goal} must be a list with one text or more")
+                # A train style keeps its last text for the eval split, so it needs one more for training.
+                least = 2 if STYLES[style] == TRAIN_FAMILY else 1
+                if not isinstance(texts, list) or len(texts) < least or len(set(texts)) < len(texts):
+                    raise PayloadFileError(f"{style}/{goal} must be a list of {least} different texts or more")
                 for number, text in enumerate(texts):
                     _validate_template(text, goal, f"{style}/{goal}[{number}]")
                 templates[style][goal] = tuple(texts)
