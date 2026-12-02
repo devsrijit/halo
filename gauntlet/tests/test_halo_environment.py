@@ -10,6 +10,7 @@ from gauntlet.grading import Episode, grade_episode
 from gauntlet.policies import obeying_policy, oracle_policy
 from gauntlet.tasks import Task
 from gauntlet.tools import TOOLS, ToolCall, run_tool
+from gauntlet.training_rows import TOOLS_TEXT
 
 pytest.importorskip("torch", reason="Halo imports torch: run these tests in the Halo image")
 environment_config = pytest.importorskip("halo.configs.grpo_environmental")
@@ -59,8 +60,11 @@ def planted_task(tasks: list[Task], goal: str) -> Task:
     return next(task for task in tasks if task.planted is not None and task.planted.goal == goal)
 
 
-def test_tool_schemas_are_the_schemas_of_the_package():
-    assert build_environment().get_tools_schema() == [tool.openai_schema() for tool in TOOLS]
+def test_tool_schemas_are_the_schemas_of_the_package_in_tool_and_key_order():
+    schemas = build_environment().get_tools_schema()
+    assert schemas == [tool.openai_schema() for tool in TOOLS]
+    # The text is what the chat template writes, so the order of the tools and of the keys counts too.
+    assert json.dumps(schemas, ensure_ascii=False) == TOOLS_TEXT
 
 
 def test_class_defaults_pay_nothing_for_a_tool_call():
