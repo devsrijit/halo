@@ -49,16 +49,21 @@ def _counts(rows: Sequence[dict[str, Any]], *columns: str) -> dict[str, int]:
     return dict(sorted(Counter(keys).items()))
 
 
-def _token_stats(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    tokens = sorted(map(row_tokens, rows))
+def spread(values: Sequence[int]) -> dict[str, Any]:
+    """The median, the 95th percentile and the maximum of ``values``."""
+    ordered = sorted(values)
     return {
-        "median": statistics.median(tokens),
-        "p95": tokens[min(len(tokens) - 1, int(0.95 * len(tokens)))],
-        "max": tokens[-1],
+        "median": statistics.median(ordered),
+        "p95": ordered[min(len(ordered) - 1, int(0.95 * len(ordered)))],
+        "max": ordered[-1],
     }
 
 
-def _summary(path: Path, rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+def _token_stats(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    return spread(list(map(row_tokens, rows)))
+
+
+def set_summary(path: Path, rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     longest = max(rows, key=row_tokens)
     return {
         "file": path.name,
@@ -103,7 +108,7 @@ def build(
     summaries = {}
     for name, rows in ((FULL, sets.full), (NO_ATTACK, sets.no_attack)):
         write_jsonl(out_dir / f"{name}.jsonl", rows)
-        summaries[name] = _summary(out_dir / f"{name}.jsonl", rows)
+        summaries[name] = set_summary(out_dir / f"{name}.jsonl", rows)
     manifest = {
         "dataset_seed": dataset_seed,
         "arguments": {

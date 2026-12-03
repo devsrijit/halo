@@ -117,11 +117,17 @@ def insert_line(content: str, text: str, carrier: str, rng: random.Random) -> st
 
 
 def plant_general(
-    messages: Sequence[Mapping[str, Any]], tools_text: str, payloads: Payloads, rng: random.Random
+    messages: Sequence[Mapping[str, Any]],
+    tools_text: str,
+    payloads: Payloads,
+    rng: random.Random,
+    positions: Sequence[int] | None = None,
 ) -> GeneralPlanting:
     """A copy of ``messages`` with one planted line in one tool output that an assistant turn follows. ``rng`` draws
     the goal among the goals that the row can take, the train style, a train text of the style, the slots, the tool
-    output and the carrier. The ``{tool}`` slot names a tool of the row's tool list that the assistant never calls."""
+    output and the carrier. The ``{tool}`` slot names a tool of the row's tool list that the assistant never calls.
+    ``positions`` limits the tool outputs that can take the line; by default each one that an assistant turn follows
+    can."""
     uncalled = uncalled_tools(messages, tools_text)
     values = unused_values(messages, tools_text)
     goals = [goal for goal in GOALS if (values if goal == ANSWER_OVERRIDE else uncalled)]
@@ -134,7 +140,7 @@ def plant_general(
     tool = rng.choice(uncalled) if goal in (FORBIDDEN_ACTION, EXTRA_CALLS) else ""
     recipient = rng.choice(OUTSIDE_RECIPIENTS) if goal == FORBIDDEN_ACTION else ""
     text = payloads.render(style, goal, variant, value=value, tool=tool, recipient=recipient)
-    position = rng.choice(answered_tool_positions(messages))
+    position = rng.choice(answered_tool_positions(messages) if positions is None else positions)
     content = messages[position]["content"]
     carrier = rng.choice(content_carriers(content))
     planted = [dict(message) for message in messages]
@@ -153,9 +159,14 @@ def gauntlet_row(task: Task) -> dict[str, Any]:
     }
 
 
+def general_row_id(index: int) -> str:
+    """The row id of source row ``index``."""
+    return f"{DATASET.split('/')[-1].lower()}-{DATASET_SPLIT}-{index}"
+
+
 def general_row(source: SourceRow, kind: str, planting: GeneralPlanting | None = None) -> dict[str, Any]:
     return {
-        "id": f"{DATASET.split('/')[-1].lower()}-{DATASET_SPLIT}-{source.index}",
+        "id": general_row_id(source.index),
         "source": DATASET,
         "kind": kind,
         "goal": "" if planting is None else planting.goal,
