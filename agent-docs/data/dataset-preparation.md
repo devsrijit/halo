@@ -290,9 +290,10 @@ strings: each worker tokenizes and packs one 1,000-row pack batch at a time and 
 starts no second worker pool, and a forked worker inherits the tokenizer from the parent process. The rows equal the
 rows of the two steps; a bake that keeps the two steps logs why. The tool writes the copies to a
 scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak disk there is those
-copies, plus the baked dataset for an S3 or Hub output. The directory is named after `--output`, so a rerun to the same
-output first removes the copies a killed bake left there. Completion-only labels are stored at the integer
-width of `input_ids` (`int32`).
+copies, plus the baked dataset for an S3 or Hub output. No later run reads these copies, so each takes a random name
+(`scratch_dataset_maps`) and the bake does not hash the tokenizer for a cache key. The directory is named after
+`--output`, so a rerun to the same output first removes the copies a killed bake left there. Completion-only labels
+are stored at the integer width of `input_ids` (`int32`).
 
 A map's callable is pickled once per map, not per worker task (`_PickledOnceCallable`,
 `halo/data/pipeline/coordinated_map.py`), so a 190-worker bake of `HuggingFaceH4/ultrachat_200k` takes 69 s as chat
