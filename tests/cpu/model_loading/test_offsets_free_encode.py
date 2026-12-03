@@ -3,8 +3,11 @@
 gigatoken for a document both encoders read alike and through its backend's offsets-free encode for any other, and
 any other tokenizer through its own call."""
 
+import functools
 import logging
+import os
 
+import multiprocess
 import numpy as np
 import pytest
 from datasets import Dataset
@@ -14,7 +17,7 @@ from transformers import PreTrainedTokenizerBase, PreTrainedTokenizerFast
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_and_pack_text, tokenize_dataset
 from halo.model_loading import tokenizer_backend
-from halo.model_loading.tokenizer_backend import GigatokenTokenizerProxy, encode_text
+from halo.model_loading.tokenizer_backend import GigatokenTokenizerProxy, encode_text, warm_text_encoder
 
 _CORPUS = (
     "The quick brown fox jumps over the lazy dog. 12345",
@@ -22,6 +25,8 @@ _CORPUS = (
     "def f(x):\n\treturn x * 2  # comment\n\n\n   trailing   spaces   ",
     "Ünïcodé — em—dashes… “quotes” and emoji 🚀🔥",
 )
+# What a forked worker of a test reads: set before the pool starts, so the worker holds the parent's objects.
+_forked_work: dict = {}
 _TEXTS = (
     *_CORPUS,
     "a",
@@ -308,6 +313,61 @@ def _documents(packed) -> list[list[int]]:
             documents.append(ids[start : start + length])
             start += length
     return documents
+
+
+def _encode_in_forked_worker() -> tuple[bool, list[list[int]]]:
+    tokenizer, texts = _forked_work["tokenizer"], _forked_work["texts"]
+    inherited = tokenizer in tokenizer_backend._text_encoders
+    return inherited, [encode_text(tokenizer, text).tolist() for text in texts]
+
+
+def test_a_forked_worker_encodes_with_the_gigatoken_encoder_its_parent_warmed():
+    """The real package: a worker forked after the warm takes the parent's encoder and does not hang on it."""
+    pytest.importorskip("gigatoken")
+    tokenizer = _bpe_tokenizer()
+    warm_text_encoder(tokenizer)
+    assert tokenizer_backend._text_encoders[tokenizer] is not None
+    texts = (*_TEXTS, *_STABLE_TEXTS)
+    _forked_work.update(tokenizer=tokenizer, texts=texts)
+    with multiprocess.get_context("fork").Pool(1) as pool:
+        inherited, ids = pool.apply_async(_encode_in_forked_worker).get(timeout=120)
+    assert inherited
+    assert ids == [_transformers_ids(_bpe_tokenizer(), text) for text in texts]
+
+
+def test_the_one_pass_bake_builds_the_encoder_and_the_code_point_table_once_before_its_workers(tmp_path, monkeypatch):
+    builds = tmp_path / "builds"
+    fake = _RecordingEncoder()
+
+    class _RecordedTokenizer(fake.Tokenizer):
+        def __init__(self, hf):
+            with builds.open("a") as handle:
+                handle.write(f"encoder {os.getpid()}\n")
+            super().__init__(hf)
+
+    @functools.cache
+    def _recorded_table():
+        with builds.open("a") as handle:
+            handle.write(f"table {os.getpid()}\n")
+        return stable_table()
+
+    stable_table = tokenizer_backend._stable_code_points.__wrapped__
+    fake.Tokenizer = _RecordedTokenizer
+    monkeypatch.setattr(tokenizer_backend, "gigatoken", fake)
+    monkeypatch.setattr(tokenizer_backend, "_stable_code_points", _recorded_table)
+    monkeypatch.setattr(multiprocess, "Pool", multiprocess.get_context("fork").Pool)
+    monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "hf_datasets"))
+    texts = [f"{_CORPUS[index % 4]} {index} {_LATER_CODE_POINTS[index % 4]}" for index in range(2300)]
+    config = PreprocessingConfig(
+        model_name_or_path="fake/model", mode="text", max_length=4096, num_proc=2, pack_sequences=True
+    )
+
+    packed = tokenize_and_pack_text(Dataset.from_dict({"text": texts}), _bpe_tokenizer(), config)
+
+    plain = _bpe_tokenizer()
+    reference = [[*_transformers_ids(plain, text), plain.eos_token_id] for text in texts]
+    assert sorted(map(tuple, _documents(packed))) == sorted(map(tuple, reference))
+    assert builds.read_text().split("\n")[:-1] == [f"encoder {os.getpid()}", f"table {os.getpid()}"]
 
 
 if __name__ == "__main__":

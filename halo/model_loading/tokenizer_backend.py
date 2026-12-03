@@ -236,6 +236,19 @@ def _find_text_encoder(tokenizer: PreTrainedTokenizer) -> Any | None:
     return encoder
 
 
+def _resolve_text_encoder(tokenizer: PreTrainedTokenizer) -> Any | None:
+    """The encoder :func:`encode_text` takes for a stock fast tokenizer: gigatoken's, or None for the backend's."""
+    # gigatoken always reads an added token inside the text as that token.
+    return None if tokenizer.split_special_tokens else _find_text_encoder(tokenizer)
+
+
+def warm_text_encoder(tokenizer: PreTrainedTokenizer) -> None:
+    """Build what :func:`encode_text` reads for ``tokenizer`` (gigatoken's checked encoder and the code-point table)
+    in this process, so that the workers a pool forks next inherit it and none builds and checks its own."""
+    if _is_stock_fast_tokenizer(tokenizer) and _resolve_text_encoder(tokenizer) is not None:
+        _stable_code_points()
+
+
 def encode_text(tokenizer: PreTrainedTokenizer, text: str) -> np.ndarray:
     """The ``input_ids`` of ``tokenizer(text, add_special_tokens=False, truncation=False)``, as int32. A stock fast
     tokenizer encodes a document of code points both encoders read alike (:func:`_stable_code_points`) through
@@ -243,8 +256,7 @@ def encode_text(tokenizer: PreTrainedTokenizer, text: str) -> np.ndarray:
     call. Raises when a document checked on both encoders gets different ids."""
     if not _is_stock_fast_tokenizer(tokenizer):
         return np.asarray(tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"], dtype=np.int32)
-    # gigatoken always reads an added token inside the text as that token.
-    encoder = None if tokenizer.split_special_tokens else _find_text_encoder(tokenizer)
+    encoder = _resolve_text_encoder(tokenizer)
     if encoder is None or not _is_stable_text(text):
         return np.asarray(_encode_with_backend(tokenizer, text), dtype=np.int32)
     ids = encoder.encode(text).astype(np.int32)

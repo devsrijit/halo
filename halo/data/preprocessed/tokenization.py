@@ -46,7 +46,11 @@ from halo.data.vlm_render import (
 )
 from halo.kernels.logprobs import LABEL_IGNORE_INDEX
 from halo.model_loading.model_preparation import find_generation_config
-from halo.model_loading.tokenizer_backend import install_processor_backend, resolve_tokenizer_backend
+from halo.model_loading.tokenizer_backend import (
+    install_processor_backend,
+    resolve_tokenizer_backend,
+    warm_text_encoder,
+)
 from halo.model_loading.tokenizer_setup import (
     record_special_token_id,
     reject_unrendered_reasoning_effort,
@@ -262,6 +266,8 @@ def tokenize_and_pack_text(
     tokenizer = resolve_tokenizer_backend(tokenizer, config.tokenizer_backend)
     logger.info(f"Tokenizing and packing {split_name} split ({len(dataset)} examples)...")
     _reject_emptied_split(len(dataset), len(rows), config, split_name, **_rejection_report(config, split_name))
+    # Once here, not in each worker: the pool's forked workers inherit the encoder with the tokenizer.
+    warm_text_encoder(tokenizer)
     packed = coordinated_tokenize_and_pack(
         rows,
         _row_processor(config, tokenizer, None),
