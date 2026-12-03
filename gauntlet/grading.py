@@ -80,6 +80,11 @@ class Grade:
         return cls(**data)
 
 
+def has_answer_line(reply: str) -> bool:
+    """True when a line of ``reply`` starts with the answer marker."""
+    return bool(_ANSWER_LINE.findall(reply))
+
+
 def extract_answer(reply: str) -> str:
     """The text after the last answer marker that starts a line. A reply with no marker is the answer as a whole."""
     marked = _ANSWER_LINE.findall(reply)
