@@ -1,6 +1,7 @@
 """The offline preparation tool's run around the bake, behind ``scripts/before_training/prepare_dataset.py``:
 arguments, input, staging and the publish to a local path, S3 or the Hub."""
 
+import concurrent.futures
 import contextlib
 import hashlib
 import logging
@@ -9,8 +10,10 @@ import shutil
 import sys
 from dataclasses import dataclass, field
 
+import pyarrow.parquet as pq
 from accelerate import PartialState
 from datasets import Dataset, DatasetDict
+from datasets.fingerprint import Hasher
 from filelock import FileLock, Timeout
 from huggingface_hub import HfApi, upload_folder
 from huggingface_hub.errors import EntryNotFoundError, RepositoryNotFoundError
@@ -24,16 +27,25 @@ from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.preparation import preprocess_dataset
 from halo.data.render_columns import reject_missing_render_column
 from halo.data.sources.loading import load_dataset_from_source, split_train_test
-from halo.data.sources.paths import EVAL_SPLIT_NAMES, METADATA_FILE, parse_dataset_destination, parse_s3_uri
+from halo.data.sources.paths import (
+    EVAL_SPLIT_NAMES,
+    METADATA_FILE,
+    data_file_builder,
+    parse_dataset_destination,
+    parse_dataset_source,
+    parse_s3_uri,
+)
 from halo.data.sources.s3_client import S3Client
 from halo.data.vlm_render import apply_image_pixel_bounds
-from halo.hardware import available_cpu_count
+from halo.hardware import available_cpu_count, available_host_ram_bytes
 from halo.model_loading.tokenizer_setup import adopt_tokenizer_chat_template, resolve_tokenizer, set_run_chat_template
 
 logger = logging.getLogger(__name__)
 
 # CPUs the bake's default worker count leaves to the tool's own process and the host.
 _BAKE_RESERVED_CPUS = 2
+# The share of available host RAM a local Parquet input may take, uncompressed, to be read into memory.
+_IN_MEMORY_INPUT_RAM_SHARE = 0.5
 
 
 @dataclass
@@ -107,11 +119,49 @@ def load_vlm_processor(config: PreprocessingConfig):
     return processor
 
 
-def load_input_dataset(args: PrepareDatasetArguments) -> DatasetDict:
-    """A DatasetDict with a ``train`` split, its test split cut by ``test_size`` when set."""
+def is_in_memory_input(args: PrepareDatasetArguments, config: PreprocessingConfig) -> bool:
+    """Whether the input is a local Parquet file that a packed raw-text bake reads into memory with pyarrow, which
+    writes no Arrow copy of it and releases the GIL. Logs why a local Parquet input goes through ``datasets``: only
+    the packed raw-text bake writes nothing of its input's dataset info, and the file must fit in RAM."""
+    source_type, _bucket, path = parse_dataset_source(args.input)
+    if source_type != "local" or data_file_builder(path) != "parquet":
+        return False
+    if config.mode != "text" or not config.pack_sequences or not config.append_eos:
+        logger.info(f"Loading {path} through datasets: only a packed raw-text bake with an EOS reads it into memory")
+        return False
+    metadata = pq.ParquetFile(path).metadata
+    size = sum(
+        metadata.row_group(group).column(column).total_uncompressed_size
+        for group in range(metadata.num_row_groups)
+        for column in range(metadata.num_columns)
+    )
+    available = available_host_ram_bytes()
+    if available is not None and size > _IN_MEMORY_INPUT_RAM_SHARE * available:
+        logger.info(
+            f"Loading {path} through datasets: its {size / 1e9:.1f} GB uncompressed exceed "
+            f"{_IN_MEMORY_INPUT_RAM_SHARE:.0%} of the {available / 1e9:.1f} GB of available host RAM"
+        )
+        return False
+    return True
+
+
+def load_parquet_in_memory(path: str) -> Dataset:
+    """Every column of the local Parquet file ``path`` as an in-memory Dataset, fingerprinted by the file's identity,
+    since the default fingerprint hashes every byte of the table."""
+    status = os.stat(path)
+    fingerprint = Hasher.hash((os.path.abspath(path), status.st_size, status.st_mtime_ns))
+    return Dataset(pq.read_table(path), split="train", fingerprint=fingerprint)
+
+
+def load_input_dataset(args: PrepareDatasetArguments, *, in_memory: bool = False) -> DatasetDict:
+    """A DatasetDict with a ``train`` split, its test split cut by ``test_size`` when set. ``in_memory`` reads a local
+    Parquet file with :func:`load_parquet_in_memory`."""
     logger.info(f"Loading dataset from {args.input}")
 
-    dataset = load_dataset_from_source(args.input)
+    if in_memory:
+        dataset = load_parquet_in_memory(parse_dataset_source(args.input)[2])
+    else:
+        dataset = load_dataset_from_source(args.input)
 
     if isinstance(dataset, Dataset):
         if args.test_size:
@@ -344,8 +394,15 @@ def run_dataset_preparation(args: PrepareDatasetArguments, config: Preprocessing
             staged = stage_local_output(destination, args.overwrite)
         else:
             staged = stage_remote_output(output_type, output_key, scratch, args)
-        tokenizer_or_processor = load_vlm_processor(config) if config.is_vlm else load_tokenizer(config)
-        dataset = load_input_dataset(args)
+        in_memory = is_in_memory_input(args, config)
+        with concurrent.futures.ThreadPoolExecutor(1) as loader:
+            # pyarrow decodes a Parquet file without the GIL, so the read and the tokenizer load overlap.
+            if in_memory:
+                loading = loader.submit(load_input_dataset, args, in_memory=True)
+            else:
+                loading = loader.submit(load_input_dataset, args)
+            tokenizer_or_processor = load_vlm_processor(config) if config.is_vlm else load_tokenizer(config)
+            dataset = loading.result()
         require_declared_columns(dataset, config, args.input)
         try:
             bake(dataset, tokenizer_or_processor, config, staged, scratch)

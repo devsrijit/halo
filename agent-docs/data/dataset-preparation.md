@@ -281,6 +281,14 @@ A second run to an output exits before the input loads while another bakes it wi
 (the lock sits beside the scratch directory). Bakes of one output from hosts with different caches are not
 serialized.
 
+The input loads in a thread while the tokenizer loads. A `--mode text --pack_sequences` bake with `--append_eos`
+reads a local `.parquet` input into memory with pyarrow (`load_parquet_in_memory`), which releases the GIL while it
+decodes and writes no Arrow copy of the input to `HF_DATASETS_CACHE`. Its fingerprint comes from the file's path,
+size and modification time, not from a hash of its rows. The packed rows carry nothing of the input's dataset info, so
+the artifact is the one a load through `datasets` bakes. Any other bake of a local `.parquet` file loads it through
+`datasets` and logs why, and so does a file whose uncompressed size exceeds half of the available host RAM
+(`is_in_memory_input`).
+
 Each tokenize, filter, label and pack step writes a full copy of the corpus. `--mode text` has no filter
 step: its tokenize map writes the kept documents alone, without an `attention_mask` under
 `--pack_sequences`. `--mode text` with `--pack_sequences` has one step where an EOS is appended (the default, for a
