@@ -38,6 +38,7 @@ from halo.data.sources.paths import (
 from halo.data.sources.s3_client import S3Client
 from halo.data.vlm_render import apply_image_pixel_bounds
 from halo.hardware import available_cpu_count, available_host_ram_bytes
+from halo.model_loading.tokenizer_backend import warm_text_encoder
 from halo.model_loading.tokenizer_setup import adopt_tokenizer_chat_template, resolve_tokenizer, set_run_chat_template
 
 logger = logging.getLogger(__name__)
@@ -402,6 +403,9 @@ def run_dataset_preparation(args: PrepareDatasetArguments, config: Preprocessing
             else:
                 loading = loader.submit(load_input_dataset, args)
             tokenizer_or_processor = load_vlm_processor(config) if config.is_vlm else load_tokenizer(config)
+            if in_memory and config.tokenizer_backend == "hf":
+                # While the read runs, not after it: the bake's own warm then finds the encoder built.
+                warm_text_encoder(tokenizer_or_processor)
             dataset = loading.result()
         require_declared_columns(dataset, config, args.input)
         try:

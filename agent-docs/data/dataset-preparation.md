@@ -283,7 +283,8 @@ serialized.
 
 The input loads in a thread while the tokenizer loads. A `--mode text --pack_sequences` bake with `--append_eos`
 reads a local `.parquet` input into memory with pyarrow (`load_parquet_in_memory`), which releases the GIL while it
-decodes and writes no Arrow copy of the input to `HF_DATASETS_CACHE`. Its fingerprint comes from the file's path,
+decodes and writes no Arrow copy of the input to `HF_DATASETS_CACHE`. Under `--tokenizer_backend hf`, the parent
+builds the text encoder (`warm_text_encoder`, below) while that read runs. The in-memory dataset's fingerprint comes from the file's path,
 size and modification time, not from a hash of its rows. The packed rows carry nothing of the input's dataset info, so
 the artifact is the one a load through `datasets` bakes. Any other bake of a local `.parquet` file loads it through
 `datasets` and logs why, and so does a file whose uncompressed size exceeds half of the available host RAM

@@ -64,7 +64,9 @@ def _bake(tmp_path, monkeypatch, name: str, in_memory: bool) -> dict:
     return _published(output)
 
 
-def test_the_in_memory_read_bakes_what_the_datasets_copy_bakes_and_loads_beside_the_tokenizer(tmp_path, monkeypatch):
+def test_the_in_memory_read_bakes_the_datasets_copys_rows_beside_the_tokenizer_load_and_encoder_warm(
+    tmp_path, monkeypatch
+):
     through_datasets = _bake(tmp_path, monkeypatch, "datasets", in_memory=False)
     # Each load waits for the other at the barrier, so the bake passes only while the two run at the same time.
     meeting = threading.Barrier(2, timeout=20)
@@ -74,13 +76,22 @@ def test_the_in_memory_read_bakes_what_the_datasets_copy_bakes_and_loads_beside_
         meeting.wait()
         return real_tokenizer(config)
 
+    warmed = threading.Event()
+    real_warm = prepare_dataset_tool.warm_text_encoder
+
+    def _warm(tokenizer):
+        real_warm(tokenizer)
+        warmed.set()
+
     def _load_input(args, *, in_memory):
         assert in_memory
         meeting.wait()
+        assert warmed.wait(timeout=20), "the text encoder was not warmed while the input loaded"
         return real_input(args, in_memory=in_memory)
 
     monkeypatch.setattr(prepare_dataset_tool, "load_tokenizer", _load_tokenizer)
     monkeypatch.setattr(prepare_dataset_tool, "load_input_dataset", _load_input)
+    monkeypatch.setattr(prepare_dataset_tool, "warm_text_encoder", _warm)
     assert _bake(tmp_path, monkeypatch, "in-memory", in_memory=True) == through_datasets
     copies = {name: sorted(os.listdir(tmp_path / f"{name}-cache")) for name in ("datasets", "in-memory")}
     assert "parquet" in copies["datasets"]
