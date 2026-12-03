@@ -260,5 +260,24 @@ def test_a_batch_that_loses_a_row_is_refused():
         coordinated_map.coordinated_tokenize_and_pack(dataset, _keep_one_row, seq_length=16, num_proc=1)
 
 
+def test_scratch_dataset_maps_skips_cache_key_hashing(tmp_path, monkeypatch):
+    """Inside ``scratch_dataset_maps`` every output lives in a fresh directory removed on exit, so hashing the
+    tokenizer and callable to name a reusable cache file is skipped."""
+    tokenizer = word_level_tokenizer(_WORDS)
+    dataset = Dataset.from_dict({"text": [_document(index) for index in range(16)]})
+    reference = _two_stage_rows(dataset, tokenizer, _config(num_proc=1))
+
+    def _no_hash(*args, **kwargs):
+        raise AssertionError("map_cache_file_name ran inside scratch_dataset_maps")
+
+    monkeypatch.setattr(coordinated_map, "map_cache_file_name", _no_hash)
+    with coordinated_map.scratch_dataset_maps(str(tmp_path / "scratch")):
+        packed = tokenize_and_pack_text(dataset, tokenizer, _config(num_proc=1))
+        tokenized = tokenize_dataset(dataset, tokenizer, _config(pack_sequences=False, num_proc=1))
+
+    assert packed.to_dict() == reference
+    assert len(tokenized) == 16
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

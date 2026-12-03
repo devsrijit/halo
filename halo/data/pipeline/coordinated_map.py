@@ -200,6 +200,13 @@ def _map_with_columns_by_split(
     )
 
 
+def _resolve_cache_file_name(build: Callable[[], str]) -> str:
+    """Inside :func:`scratch_dataset_maps`, a fresh staging name instead of hashing the callable and tokenizer."""
+    if _scratch_cache_dir is not None:
+        return f"scratch-{uuid.uuid4().hex}.arrow"
+    return build()
+
+
 def _cached_map_or_filter(
     operation: str,
     dataset: Dataset | DatasetDict,
@@ -221,7 +228,9 @@ def _cached_map_or_filter(
             f"op's own num_proc parameter."
         )
     reject_self_capturing_fn(fn, num_proc, operation_name)
-    cache_file_name = map_cache_file_name(operation, fn, dataset, desc, op_kwargs, cache_key_extras=cache_key_extras)
+    cache_file_name = _resolve_cache_file_name(
+        lambda: map_cache_file_name(operation, fn, dataset, desc, op_kwargs, cache_key_extras=cache_key_extras)
+    )
     # Wrapped after the naming, which reads the bare callable's source and closure. A coroutine function stays bare:
     # datasets' map and filter pick their async path off the callable they are handed.
     if _maps_in_workers(num_proc) and not inspect.iscoroutinefunction(fn):
@@ -459,7 +468,9 @@ def coordinated_pack(
     documents = dataset.remove_columns("attention_mask") if "attention_mask" in dataset.column_names else dataset
     # Wrapped rows once packed without ``seq_lengths``: a distinct name never serves those.
     cache_strategy = "wrapped_documents" if strategy == "wrapped" else strategy
-    cache_file_name = packed_cache_file_name(documents, cache_strategy, seq_length, split)
+    cache_file_name = _resolve_cache_file_name(
+        lambda: packed_cache_file_name(documents, cache_strategy, seq_length, split)
+    )
     # Workers split the map's input contiguously at any boundary, so its rows are the batches, never the documents.
     batch_starts = Dataset.from_dict({"batch_start": list(range(0, len(dataset), _PACK_BATCH_ROWS))})
     num_proc = max(1, min(num_proc, len(batch_starts)))  # no idle worker, and no datasets warning about one
@@ -549,8 +560,10 @@ def coordinated_tokenize_and_pack(
     the batches are the packer's."""
     packer = _require_packer(strategy)
     operation_name = f"tokenizing and packing the {split} split"
-    cache_file_name = map_cache_file_name(
-        "map", tokenize_batch, rows, operation_name, {}, {"strategy": strategy, "seq_length": seq_length}
+    cache_file_name = _resolve_cache_file_name(
+        lambda: map_cache_file_name(
+            "map", tokenize_batch, rows, operation_name, {}, {"strategy": strategy, "seq_length": seq_length}
+        )
     )
     starts = range(0, len(rows), _PACK_BATCH_ROWS)
     work = (rows.with_format("arrow", columns=rows.format["columns"]), tokenize_batch, packer, seq_length)
