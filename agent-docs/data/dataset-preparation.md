@@ -84,6 +84,18 @@ and last 64 rows raises when every label is `-100`.
 
 `--tokenizer_backend gigatoken`, from the optional extra `halo[gigatoken]`, encodes text to ids with the [gigatoken](https://github.com/marcelroed/gigatoken) Rust encoder, while chat templating and decoding stay on the model's tokenizer (`halo/model_loading/tokenizer_backend.py`). Tokenization ran about 6× faster on UltraChat 200K with Qwen3-0.6B. Token IDs are verified against the HF tokenizer at startup, and any divergence raises. VLM mode swaps the processor's inner tokenizer the same way, but image processing dominates there, so the gain is small. Training takes the same choice through its own `tokenizer_backend` field ([Configuration Reference](../reference/configuration-reference.md#commonscriptarguments)).
 
+Under the default `--tokenizer_backend hf`, a raw-text bake (`--mode text`) also encodes through gigatoken where the
+package is installed, one document at a time (`encode_text`). Only a document made of code points that Unicode 3.2
+assigns goes to gigatoken; any other document is encoded by the model's tokenizer. The two encoders carry Unicode
+tables of different versions, and they split or normalize some code points assigned since differently (the NFC order
+of a combining mark added in Unicode 10 or later, the letter class of a code point newer than the tokenizer's regex
+tables). Over every code point in 19 contexts and eight tokenizers, the ids differ for about 4,800 code points, none
+of them assigned in Unicode 3.2. The ids are checked in three ways: on the startup probes, on each document whose
+length is a multiple of 251, which is encoded both ways and raises on a difference, and by the bake's log line, which
+names the encoder in use. A tokenizer gigatoken cannot load, one whose ids differ on a probe, and one with
+`split_special_tokens` keep the model's tokenizer for every document; `HALO_GIGATOKEN_TEXT_ENCODE=0` does the same for
+all. Chat and VLM bakes are not changed.
+
 Under `hf`, `--mode text` encodes a fast tokenizer through its backend's offsets-free call (`encode_text`): the same
 encoder and ids as the tokenizer call, without the character offsets no row reads. A slow tokenizer, or a class with
 its own `__call__` or `_encode_plus`, takes its own call.

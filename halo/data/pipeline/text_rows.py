@@ -173,25 +173,26 @@ def build_text_batch_processor(
 
     def process_batch(batch: dict[str, list]) -> pa.Table:
         rows = []
+        add_eos = append_eos and eos_id is not None
         for text in batch.get(text_field, ()):
             if not isinstance(text, str) or not text:
                 continue
             ids = encode_text(tokenizer, text)
-            add_eos = append_eos and eos_id is not None
             # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
             if truncate:
-                cap = max_length - 1 if add_eos else max_length
-                if len(ids) > cap:
-                    ids = ids[:cap]
+                ids = ids[: max_length - 1 if add_eos else max_length]
             if add_eos:
-                ids = ids + [eos_id]
-            if ids:
+                ids = np.append(ids, np.int32(eos_id))
+            if len(ids):
                 rows.append(ids)
         # Typed: a batch, or a worker's whole share, that kept no row still writes the schema of the others.
-        input_ids = pa.array(rows, type=pa.list_(pa.int32()))
+        offsets = np.zeros(len(rows) + 1, dtype=np.int32)
+        np.cumsum([len(ids) for ids in rows], out=offsets[1:])
+        values = np.concatenate(rows) if rows else np.zeros(0, dtype=np.int32)
+        input_ids = pa.ListArray.from_arrays(pa.array(offsets), pa.array(values))
         columns = {"input_ids": input_ids}
         if attention_mask:
-            ones = pa.repeat(pa.scalar(1, pa.int8()), len(input_ids.values))
+            ones = pa.repeat(pa.scalar(1, pa.int8()), len(values))
             columns["attention_mask"] = pa.ListArray.from_arrays(input_ids.offsets, ones)
         return pa.table(columns)
 

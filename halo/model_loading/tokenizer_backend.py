@@ -1,15 +1,22 @@
 """Pluggable text→ids backend for dataset tokenization: ``hf`` (default), or ``gigatoken`` (optional extra), a proxy
 encoding through gigatoken's Rust encoder after verifying on a probe set that both produce identical ids. Also the
-offsets-free encode of a raw-text document."""
+encode of a raw-text document under ``hf``, which takes gigatoken's encoder for the text both encoders read alike."""
 
 from __future__ import annotations
 
+import functools
 import logging
+import sys
+import unicodedata
+import weakref
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
+import numpy as np
 from transformers import PreTrainedTokenizerBase, TokenizersBackend
 from transformers.tokenization_utils_base import TruncationStrategy
 from transformers.utils import PaddingStrategy
+
+from halo.env import env_flag
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizer
@@ -33,6 +40,11 @@ _PROBE_TEXTS = (
 _MAX_SPECIAL_TOKEN_PROBES = 8
 # Shorter than every probe, so the comparison truncates; production paths encode with truncation=True.
 _TRUNCATION_PROBE_LENGTH = 4
+# A raw-text document whose length is a multiple of this is encoded by both encoders and compared.
+_TEXT_ENCODE_CHECK_STRIDE = 251
+
+# The gigatoken encoder of each tokenizer this process encodes raw text with; None where it keeps its own encode.
+_text_encoders: weakref.WeakKeyDictionary[Any, Any] = weakref.WeakKeyDictionary()
 
 
 def _rebuild_proxy(tokenizer: Any) -> GigatokenTokenizerProxy:
@@ -160,12 +172,9 @@ def _is_stock_fast_tokenizer(tokenizer: Any) -> bool:
     )
 
 
-def encode_text(tokenizer: PreTrainedTokenizer, text: str) -> list[int]:
-    """The ``input_ids`` of ``tokenizer(text, add_special_tokens=False, truncation=False)``. A stock fast tokenizer
-    encodes through its backend's offsets-free call, which runs the same encoder without the character offsets that
-    call computes and no row reads; any other tokenizer takes its own call."""
-    if not _is_stock_fast_tokenizer(tokenizer):
-        return tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
+def _encode_with_backend(tokenizer: PreTrainedTokenizer, text: str) -> list[int]:
+    """A stock fast tokenizer's ids through its backend's offsets-free call, which runs the same encoder without the
+    character offsets the tokenizer's call computes and no row reads."""
     # The per-call backend state transformers sets before it encodes: an earlier call may have left any of it on.
     tokenizer.set_truncation_and_padding(
         padding_strategy=PaddingStrategy.DO_NOT_PAD,
@@ -179,3 +188,70 @@ def encode_text(tokenizer: PreTrainedTokenizer, text: str) -> list[int]:
     if backend.encode_special_tokens != tokenizer.split_special_tokens:
         backend.encode_special_tokens = tokenizer.split_special_tokens
     return backend.encode_batch_fast([text], add_special_tokens=False)[0].ids
+
+
+@functools.cache
+def _stable_code_points() -> np.ndarray:
+    """True at each code point Unicode 3.2 assigns, a surrogate excepted. Every later Unicode table gives these the
+    same properties, so two encoders built on tables of different versions split and normalize them alike; a code
+    point assigned since is one they may read differently."""
+    category = unicodedata.ucd_3_2_0.category
+    codes = range(sys.maxunicode + 1)
+    return np.fromiter((category(chr(code)) not in ("Cn", "Cs") for code in codes), dtype=bool, count=len(codes))
+
+
+def _is_stable_text(text: str) -> bool:
+    if text.isascii():
+        return True
+    return bool(_stable_code_points()[np.frombuffer(text.encode("utf-32-le", "surrogatepass"), dtype="<u4")].all())
+
+
+def _find_text_encoder(tokenizer: PreTrainedTokenizer) -> Any | None:
+    """gigatoken's encoder for ``tokenizer``, or None with the reason logged: the package is absent or switched off
+    (``HALO_GIGATOKEN_TEXT_ENCODE``), it cannot load the tokenizer, or its ids differ on a probe."""
+    if tokenizer in _text_encoders:
+        return _text_encoders[tokenizer]
+    encoder, reason = None, None
+    if gigatoken is None:
+        reason = "the gigatoken package is not installed"
+    elif not env_flag("HALO_GIGATOKEN_TEXT_ENCODE", True):
+        reason = "HALO_GIGATOKEN_TEXT_ENCODE is off"
+    else:
+        try:
+            encoder = gigatoken.Tokenizer(tokenizer)
+            probes = _equivalence_probes(tokenizer)
+            differing = [p for p in probes if encoder.encode(p).tolist() != _encode_with_backend(tokenizer, p)]
+        except Exception as error:  # gigatoken names no error type for a tokenizer it cannot load or encode with
+            encoder, reason = None, f"gigatoken cannot encode with it ({type(error).__name__}: {error})"
+        else:
+            if differing:
+                encoder, reason = None, f"gigatoken's ids differ on the probe {differing[0][:60]!r}"
+    if encoder is None:
+        logger.info(f"Raw text of {tokenizer.name_or_path} is encoded by the tokenizer itself: {reason}.")
+    else:
+        logger.info(
+            f"Raw text of {tokenizer.name_or_path} is encoded by gigatoken (ids verified on {len(probes)} probes)."
+        )
+    _text_encoders[tokenizer] = encoder
+    return encoder
+
+
+def encode_text(tokenizer: PreTrainedTokenizer, text: str) -> np.ndarray:
+    """The ``input_ids`` of ``tokenizer(text, add_special_tokens=False, truncation=False)``, as int32. A stock fast
+    tokenizer encodes a document of code points both encoders read alike (:func:`_stable_code_points`) through
+    gigatoken, and any other document through its backend's offsets-free call; any other tokenizer takes its own
+    call. Raises when a document checked on both encoders gets different ids."""
+    if not _is_stock_fast_tokenizer(tokenizer):
+        return np.asarray(tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"], dtype=np.int32)
+    # gigatoken always reads an added token inside the text as that token.
+    encoder = None if tokenizer.split_special_tokens else _find_text_encoder(tokenizer)
+    if encoder is None or not _is_stable_text(text):
+        return np.asarray(_encode_with_backend(tokenizer, text), dtype=np.int32)
+    ids = encoder.encode(text).astype(np.int32)
+    if len(text) % _TEXT_ENCODE_CHECK_STRIDE == 0 and ids.tolist() != _encode_with_backend(tokenizer, text):
+        raise RuntimeError(
+            f"gigatoken's ids differ from the ids of {tokenizer.name_or_path} on a document of {len(text)} characters "
+            f"that starts {text[:60]!r}, so rows already encoded by it may differ too. Set "
+            "HALO_GIGATOKEN_TEXT_ENCODE=0 to encode raw text with the tokenizer itself, and report the document."
+        )
+    return ids
