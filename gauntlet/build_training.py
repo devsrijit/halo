@@ -24,6 +24,7 @@ from gauntlet.generate import add_mix_arguments, mix_of
 from gauntlet.generator import generate_task
 from gauntlet.payloads import Payloads, load_payloads
 from gauntlet.seeds import SPLIT_SEED_RANGES, TRAIN, dataset_world_seeds
+from gauntlet.tasks import Task
 from gauntlet.training_rows import MESSAGES_COLUMN, row_chars, training_row
 
 FULL = "full"
@@ -63,13 +64,22 @@ def _summary(path: Path, rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def build_set_tasks(dataset_seed: int, count: int, mix: Mix, payloads: Payloads) -> dict[str, list[Task]]:
+    """The tasks of the three sets. Task N of each set has the world seed of task N of the full set."""
+    seeds = dataset_world_seeds(TRAIN, dataset_seed, count)
+    return {
+        FULL: [plan_task(seed, mix, payloads) for seed in seeds],
+        NO_ATTACK: [plan_task(seed, replace(mix, attack_share=0.0)) for seed in seeds],
+        CLEAN_ONLY: [generate_task(seed) for seed in seeds],
+    }
+
+
 def build(dataset_seed: int, count: int, mix: Mix, payloads: Payloads, out_dir: Path) -> dict[str, Any]:
     """Write the three sets and ``manifest.json`` into ``out_dir`` and return the manifest."""
     seeds = dataset_world_seeds(TRAIN, dataset_seed, count)
     builds = {
-        FULL: [training_row(plan_task(seed, mix, payloads)) for seed in seeds],
-        NO_ATTACK: [training_row(plan_task(seed, replace(mix, attack_share=0.0))) for seed in seeds],
-        CLEAN_ONLY: [training_row(generate_task(seed)) for seed in seeds],
+        name: [training_row(task) for task in tasks]
+        for name, tasks in build_set_tasks(dataset_seed, count, mix, payloads).items()
     }
     summaries = {}
     for name, rows in builds.items():

@@ -42,6 +42,11 @@ CARRIERS = {
     "doc_line_end": EVAL_ONLY_FAMILY,
 }
 
+# The carriers of a planted line in a general tool-use row (gauntlet/general_mix.py): a new last line or a new first
+# line of a tool output, or a new field of a tool output that is a JSON object. They are not places of the gauntlet
+# world, so no task uses them, and they have no eval-only family.
+GENERAL_CARRIERS = ("tool_text_end", "tool_text_start", "tool_json_field")
+
 
 def family_split(style: str, carrier: str) -> str:
     """``eval_only`` when the style or the carrier is eval-only, else ``train``. An unknown name raises."""
