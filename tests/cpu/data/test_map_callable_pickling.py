@@ -1,12 +1,15 @@
 #!/usr/bin/env python
 """A multi-worker coordinated map or filter pickles its callable once (``datasets`` does per worker task, about a
 second each for a captured tokenizer) and writes what a single-process run writes. The cache name comes from the
-bare callable, so ranks at different worker counts name one file."""
+bare callable, so ranks at different worker counts name one file. A map that asks for it pickles nothing where its
+workers fork: they take the callable from the memory they inherit."""
 
 import functools
+import gc
 import json
 import os
 
+import multiprocess
 import pytest
 from accelerate import PartialState
 from datasets import Dataset, DatasetDict
@@ -49,6 +52,10 @@ def _divisible(row, state):
 
 def _below(x, bound):
     return x < bound
+
+
+def _warmth(batch, state):
+    return {"warmed": [hasattr(state, "warmed")] * len(batch["x"])}
 
 
 def _closure_adding(offset: int):
@@ -100,6 +107,41 @@ def test_every_split_of_a_dataset_dict_shares_the_one_pickle():
     assert filtered["train"]["x"] == [x for x in _ROWS["x"] if x % 4 == 0]
     assert filtered["test"]["x"] == [0, 4]
     assert _CountedState.pickles == 1
+
+
+@pytest.mark.parametrize(
+    ("start_method", "inherit", "inherited"),
+    [("fork", True, True), ("fork", False, False), ("spawn", True, False)],
+    ids=["forked-inheriting", "forked-pickled", "spawned-inheriting"],
+)
+def test_only_the_forked_workers_of_an_inheriting_map_take_its_callable_from_memory(start_method, inherit, inherited):
+    """``warmed`` stands in for an encoder a tokenizer built before the map: no pickle carries it."""
+    state = _CountedState(3)
+    state.warmed = True
+    held = multiprocess.get_start_method(allow_none=True)
+    multiprocess.set_start_method(start_method, force=True)
+    try:
+        mapped = coordinated_map(
+            _ROWS,
+            _warmth,
+            desc="warmth",
+            num_proc=_WORKERS,
+            batched=True,
+            batch_size=5,
+            fn_kwargs={"state": state},
+            inherit_callable=inherit,
+        )
+    finally:
+        multiprocess.set_start_method(held, force=True)
+    assert mapped["warmed"] == [inherited] * len(_ROWS)
+    assert _CountedState.pickles == (0 if inherited else 1)
+    gc.collect()
+    assert not coordination._inherited_callables
+
+
+def test_a_worker_that_got_no_pickle_and_inherited_no_callable_raises():
+    with pytest.raises(RuntimeError, match="inherited none"):
+        coordination._load_map_callable(None, "absent.arrow")
 
 
 def _rows_and_names(result: Dataset | DatasetDict) -> tuple:
