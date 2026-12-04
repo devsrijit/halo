@@ -137,7 +137,7 @@ def is_in_memory_input(args: PrepareDatasetArguments, config: PreprocessingConfi
 def load_parquet_in_memory(path: str) -> Dataset | None:
     """Every column of the Parquet file ``path`` as an in-memory Dataset, fingerprinted by the file's identity, since
     the default fingerprint hashes every byte of the table. None, with the reason logged, for a file pyarrow cannot
-    read or one whose Arrow batches pass :data:`_IN_MEMORY_INPUT_RAM_SHARE` of :func:`available_ram_bytes`; where
+    read, one with no rows or one whose Arrow batches pass :data:`_IN_MEMORY_INPUT_RAM_SHARE` of :func:`available_ram_bytes`; where
     that is unknown (no ``/proc/meminfo`` and no cgroup limit), the whole file is read."""
     available = available_ram_bytes()
     try:
@@ -153,6 +153,9 @@ def load_parquet_in_memory(path: str) -> Dataset | None:
             batches.append(batch)
     except (OSError, pa.ArrowException) as error:
         logger.info(f"Loading {path} through datasets: pyarrow cannot read it as Parquet ({error})")
+        return None
+    if not batches:
+        logger.info(f"Loading {path} through datasets: it has no rows")
         return None
     status = os.stat(path)
     fingerprint = Hasher.hash((os.path.abspath(path), status.st_size, status.st_mtime_ns))

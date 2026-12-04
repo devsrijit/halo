@@ -288,9 +288,10 @@ pyarrow releases the GIL while it decodes, and writes no Arrow copy of the input
 in-memory dataset's fingerprint comes from the file's path, size and modification time, not from a hash of its rows.
 The packed rows carry nothing of the input's dataset info, so the artifact is the one a load through `datasets` bakes.
 The read keeps a running total of the Arrow bytes. When the total passes half of the available RAM (the smaller of
-`MemAvailable` and the room under the process's cgroup memory limit, `available_ram_bytes`), the read stops, logs why
-and the input loads through `datasets`; where neither is known, the whole file is read. A file that pyarrow cannot
-read as Parquet also loads through `datasets`, which raises its own error. Every other input loads through `datasets`
+`MemAvailable` and the room under the process's cgroup memory limit, `available_ram_bytes`; the cgroup's reclaimable
+page cache counts as room), the read stops, logs why and the input loads through `datasets`; where neither is known,
+the whole file is read. A file that pyarrow cannot read as Parquet, or one with no rows, also loads through
+`datasets`, which raises its own error. Every other input loads through `datasets`
 after the tokenizer, and another bake of a local `.parquet` file logs why (`is_in_memory_input`). Under the `spawn`
 start method each worker receives a pickled copy of the in-memory table, which is slower than the memory-mapped copy
 that `datasets` writes.

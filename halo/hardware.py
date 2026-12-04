@@ -268,9 +268,21 @@ def _cgroup_cpu_quota() -> int | None:
     return min((quota for quota in quotas if quota is not None), default=None)
 
 
+def _reclaimable_cache_bytes(directory: str) -> int:
+    """Page-cache bytes the cgroup at ``directory`` is charged for and the kernel reclaims under pressure: the file
+    lists of ``memory.stat``, which v1 reports for the whole subtree under ``total_``."""
+    stat = dict(
+        line.split(maxsplit=1)
+        for line in (_read_cgroup_file(os.path.join(directory, "memory.stat")) or "").splitlines()
+    )
+    prefix = "total_" if "total_inactive_file" in stat else ""
+    return sum(int(stat.get(f"{prefix}{key}", 0)) for key in ("inactive_file", "active_file"))
+
+
 def _memory_room_at(directory: str) -> int | None:
     """Bytes the cgroup at ``directory`` may still allocate, or ``None`` with no limit: v2's ``memory.max`` (``max``
-    when unlimited) less ``memory.current``, else v1's ``memory.limit_in_bytes`` less ``memory.usage_in_bytes``."""
+    when unlimited) less ``memory.current``, else v1's ``memory.limit_in_bytes`` less ``memory.usage_in_bytes``. The
+    usage counts the page cache, which gives way to an allocation, so its reclaimable part is room too."""
     limit = _read_cgroup_file(os.path.join(directory, "memory.max"))
     usage = _read_cgroup_file(os.path.join(directory, "memory.current"))
     if limit is None:
@@ -278,7 +290,7 @@ def _memory_room_at(directory: str) -> int | None:
         usage = _read_cgroup_file(os.path.join(directory, "memory.usage_in_bytes"))
     if limit is None or usage is None or limit == "max":
         return None
-    return max(0, int(limit) - int(usage))
+    return max(0, int(limit) - max(0, int(usage) - _reclaimable_cache_bytes(directory)))
 
 
 def available_ram_bytes() -> int | None:

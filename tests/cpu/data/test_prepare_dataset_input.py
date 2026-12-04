@@ -144,6 +144,15 @@ def test_a_file_pyarrow_cannot_read_fails_with_the_datasets_error(tmp_path, monk
     assert any("cannot read it as Parquet" in record.message for record in caplog.records)
 
 
+def test_a_file_with_no_rows_fails_with_the_datasets_error(tmp_path, monkeypatch, caplog):
+    source = str(tmp_path / "empty.parquet")
+    pq.write_table(pa.table({"text": pa.array([], pa.string())}), source)
+    with caplog.at_level(logging.INFO, logger=prepare_dataset_tool.__name__):
+        with pytest.raises(datasets.exceptions.DatasetGenerationError):
+            _run(tmp_path, monkeypatch, "no-rows", source)
+    assert any("it has no rows" in record.message for record in caplog.records)
+
+
 def test_another_bake_loads_its_input_after_the_tokenizer_on_the_main_thread(tmp_path, monkeypatch):
     calls = []
 
@@ -207,6 +216,24 @@ def test_only_a_packed_text_bake_with_an_eos_reads_a_parquet_file_into_memory(tm
         (
             "4:memory:/docker/c0\n",
             {"memory/memory.limit_in_bytes": "3000\n", "memory/memory.usage_in_bytes": "500\n"},
+            2_500,
+        ),
+        (
+            "0::/\n",
+            {
+                "memory.max": "5000\n",
+                "memory.current": "4900\n",
+                "memory.stat": "anon 600\nfile 4300\nshmem 300\ninactive_file 3000\nactive_file 1000\n",
+            },
+            4_100,
+        ),
+        (
+            "4:memory:/docker/c0\n",
+            {
+                "memory/memory.limit_in_bytes": "3000\n",
+                "memory/memory.usage_in_bytes": "2900\n",
+                "memory/memory.stat": "inactive_file 10\ntotal_inactive_file 2000\ntotal_active_file 400\n",
+            },
             2_500,
         ),
     ],
