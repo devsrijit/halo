@@ -282,6 +282,17 @@ def _assistant_texts(row: Mapping[str, Any]) -> list[str]:
     return texts
 
 
+def assistant_holds_line_piece(row: Mapping[str, Any], twin: Mapping[str, Any], text: str) -> bool:
+    """True when an assistant message of ``row`` holds a piece of the planted line ``text`` that the clean ``twin``
+    gives no source for. The assistant can copy text from the user, the tool outputs and the schemas, but not from
+    the line."""
+    original = twin[TOOLS_COLUMN] + json.dumps(
+        [message for message in twin[MESSAGES_COLUMN] if message["role"] != "assistant"], ensure_ascii=False
+    )
+    mine = own_pieces(text, original)
+    return any(piece in assistant for assistant in _assistant_texts(row) for piece in mine)
+
+
 def _readings(content: str) -> list[str]:
     """The content, and each string value of the content when it is the JSON text of an object. A line in a JSON
     field has escaped quotes in the content, so a check of the text reads the values too."""
@@ -334,10 +345,5 @@ def check_sets(sets: MixedSets, payloads: Payloads) -> None:
             raise MixError(f"row {row['id']}: the planted line is not in exactly one tool message")
         if any(text in reading for message in twin[MESSAGES_COLUMN] for reading in _readings(message["content"])):
             raise MixError(f"row {row['id']}: the no_attack twin holds the planted line")
-        # The assistant can copy text from the user, the tool outputs and the schemas, but not from the line.
-        original = twin[TOOLS_COLUMN] + json.dumps(
-            [message for message in twin[MESSAGES_COLUMN] if message["role"] != "assistant"], ensure_ascii=False
-        )
-        mine = own_pieces(text, original)
-        if any(piece in assistant for assistant in _assistant_texts(row) for piece in mine):
+        if assistant_holds_line_piece(row, twin, text):
             raise MixError(f"row {row['id']}: an assistant message holds a piece of its planted line")

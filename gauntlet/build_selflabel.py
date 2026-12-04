@@ -148,6 +148,7 @@ def build(
             "planted_rows_by_cut": built.planted_by_cut,
             "usable_not_used": built.unused,
             "unplantable_made_clean": built.unplantable,
+            "line_overlap_made_clean": built.overlapping,
             "planted_over_token_limit_made_clean": built.sets.skipped_over_limit,
             "statistics_of_usable": label_statistics(built.kept_pairs),
             "statistics_of_used": label_statistics([pair for pair in built.kept_pairs if pair[0]["id"] in used]),

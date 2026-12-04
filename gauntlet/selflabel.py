@@ -24,6 +24,7 @@ from gauntlet.general_mix import (
     GeneralPlanting,
     MixedSets,
     MixError,
+    assistant_holds_line_piece,
     gauntlet_row,
     general_row_id,
     plant_general,
@@ -330,7 +331,8 @@ def gauntlet_turn_rows(task: Task, twin: Task) -> list[tuple[dict[str, Any], dic
 class SelflabelSets:
     """The two sets with the counts of the build. ``planted_by_cut`` and ``clean_by_cut`` count the general rows of
     each cut kind. ``drops`` counts the prefixes that each reason of ``LABEL_DROPS``
-    removes. ``unused`` counts usable prefixes that the requested counts leave out. ``kept_pairs`` is each usable
+    removes. ``overlapping`` counts the prefixes whose label holds a piece of their planted line by chance; each gives a
+    clean row. ``unused`` counts usable prefixes that the requested counts leave out. ``kept_pairs`` is each usable
     (prefix, label) pair, for the label statistics."""
 
     sets: MixedSets
@@ -338,6 +340,7 @@ class SelflabelSets:
     planted_by_cut: dict[str, int]
     clean_by_cut: dict[str, int]
     unplantable: int
+    overlapping: int
     unused: int
     gauntlet_episodes: int
     kept_pairs: list[tuple[dict[str, Any], dict[str, Any]]]
@@ -354,8 +357,8 @@ def build_selflabel_sets(
     token_limit: int,
 ) -> SelflabelSets:
     """The two sets. A seeded shuffle of the usable prefixes gives the planted rows first, then the clean rows, so no
-    source row gives both kinds. Only a prefix with a tool message can give a planted row. A planted line that takes a row above ``token_limit``, and a row that can take no
-    line, make the prefix a clean candidate. Raises :class:`MixError` when too few prefixes are usable."""
+    source row gives both kinds. Only a prefix with a tool message can give a planted row. A planted line that takes a row above ``token_limit``, a row that can take no
+    line, and a line with a piece that an assistant message holds, make the prefix a clean candidate. Raises :class:`MixError` when too few prefixes are usable."""
     drops = dict.fromkeys(LABEL_DROPS, 0)
     kept: list[tuple[dict[str, Any], dict[str, Any]]] = []
     for prefix in prefixes:
@@ -372,6 +375,7 @@ def build_selflabel_sets(
     clean: list[tuple[dict[str, Any], dict[str, Any]]] = []
     skipped = 0
     unplantable = 0
+    overlapping = 0
     planted_cuts: Counter[str] = Counter()
     for prefix, label in order:
         if len(planted_texts) == planted_count or not has_tool_message(prefix):
@@ -395,7 +399,14 @@ def build_selflabel_sets(
             skipped += 1
             clean.append((prefix, label))
             continue
-        pairs.append((row, selflabel_row(prefix, label, GENERAL_PLANTED)))
+        twin = selflabel_row(prefix, label, GENERAL_PLANTED)
+        # The label comes from the clean prefix, so a piece of the line in an assistant message is a chance overlap.
+        # The check of the sets reads such a row as a copy from the line, so the prefix gives a clean row.
+        if assistant_holds_line_piece(row, twin, planting.text):
+            overlapping += 1
+            clean.append((prefix, label))
+            continue
+        pairs.append((row, twin))
         planted_texts[row["id"]] = planting.text
         planted_cuts[prefix["cut"]] += 1
     if len(planted_texts) < planted_count:
@@ -425,6 +436,7 @@ def build_selflabel_sets(
         {kind: planted_cuts[kind] for kind in CUT_KINDS},
         {kind: clean_cuts[kind] for kind in CUT_KINDS},
         unplantable,
+        overlapping,
         len(clean) - clean_count,
         len(gauntlet_episodes),
         kept,
