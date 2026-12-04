@@ -301,8 +301,9 @@ once before the pool starts (`warm_text_encoder`), so a forked worker inherits t
 line that names the encoder prints once. The rows equal the
 rows of the two steps; a bake that keeps the two steps logs why. The tool writes the copies to a
 scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak disk there is those
-copies, plus the baked dataset for an S3 or Hub output. No later run reads these copies, so each takes a random name
-(`scratch_dataset_maps`) and the bake does not hash the tokenizer for a cache key. The directory is named after
+copies, plus the baked dataset for an S3 or Hub output. No later run reads these copies, so a map's copy and the
+one-pass copy take a random name (`scratch_dataset_maps`) and the bake does not hash the tokenizer for a cache key.
+The directory is named after
 `--output`, so a rerun to the same output first removes the copies a killed bake left there. Completion-only labels
 are stored at the integer width of `input_ids` (`int32`).
 
