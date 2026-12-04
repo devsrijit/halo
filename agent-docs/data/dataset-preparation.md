@@ -281,14 +281,19 @@ A second run to an output exits before the input loads while another bakes it wi
 (the lock sits beside the scratch directory). Bakes of one output from hosts with different caches are not
 serialized.
 
-The input loads in a thread while the tokenizer loads. A `--mode text --pack_sequences` bake with `--append_eos`
-reads a local `.parquet` input into memory with pyarrow (`load_parquet_in_memory`), which releases the GIL while it
-decodes and writes no Arrow copy of the input to `HF_DATASETS_CACHE`. Under `--tokenizer_backend hf`, the parent
-builds the text encoder (`warm_text_encoder`, below) while that read runs. The in-memory dataset's fingerprint comes from the file's path,
-size and modification time, not from a hash of its rows. The packed rows carry nothing of the input's dataset info, so
-the artifact is the one a load through `datasets` bakes. Any other bake of a local `.parquet` file loads it through
-`datasets` and logs why, and so does a file whose uncompressed size exceeds half of the available host RAM
-(`is_in_memory_input`).
+A `--mode text --pack_sequences` bake with `--append_eos` whose `--input` is an existing local `.parquet` file reads it
+into memory with pyarrow (`load_tokenizer_beside_parquet`). The read runs in a thread while the tokenizer loads, since
+pyarrow releases the GIL while it decodes, and writes no Arrow copy of the input to `HF_DATASETS_CACHE`. Under
+`--tokenizer_backend hf`, the parent builds the text encoder (`warm_text_encoder`, below) while the read runs. The
+in-memory dataset's fingerprint comes from the file's path, size and modification time, not from a hash of its rows.
+The packed rows carry nothing of the input's dataset info, so the artifact is the one a load through `datasets` bakes.
+The read keeps a running total of the Arrow bytes. When the total passes half of the available RAM (the smaller of
+`MemAvailable` and the room under the process's cgroup memory limit, `available_ram_bytes`), the read stops, logs why
+and the input loads through `datasets`; where neither is known, the whole file is read. A file that pyarrow cannot
+read as Parquet also loads through `datasets`, which raises its own error. Every other input loads through `datasets`
+after the tokenizer, and another bake of a local `.parquet` file logs why (`is_in_memory_input`). Under the `spawn`
+start method each worker receives a pickled copy of the in-memory table, which is slower than the memory-mapped copy
+that `datasets` writes.
 
 Each tokenize, filter, label and pack step writes a full copy of the corpus. `--mode text` has no filter
 step: its tokenize map writes the kept documents alone, without an `attention_mask` under
@@ -298,14 +303,12 @@ strings: each worker tokenizes and packs one 1,000-row pack batch at a time and 
 (`coordinated_tokenize_and_pack`, `halo/data/pipeline/coordinated_map.py`). It writes the packed rows alone and
 starts no second worker pool. The parent process loads and checks gigatoken's encoder and builds the code-point table
 once before the pool starts (`warm_text_encoder`), so a forked worker inherits them with the tokenizer and the log
-line that names the encoder prints once. The rows equal the
-rows of the two steps; a bake that keeps the two steps logs why. The tool writes the copies to a
-scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so peak disk there is those
-copies, plus the baked dataset for an S3 or Hub output. No later run reads these copies, so a map's copy and the
-one-pass copy take a random name (`scratch_dataset_maps`) and the bake does not hash the tokenizer for a cache key.
-The directory is named after
-`--output`, so a rerun to the same output first removes the copies a killed bake left there. Completion-only labels
-are stored at the integer width of `input_ids` (`int32`).
+line that names the encoder prints once. The rows equal the rows of the two steps; a bake that keeps the two steps
+logs why. The tool writes the copies to a scratch directory under `HF_DATASETS_CACHE`, removed when the bake ends, so
+peak disk there is those copies, plus the baked dataset for an S3 or Hub output. No later run reads these copies, so
+a map's copy and the one-pass copy take a random name (`scratch_dataset_maps`) and the bake does not hash the
+tokenizer for a cache key. The directory is named after `--output`, so a rerun to the same output first removes the
+copies a killed bake left there. Completion-only labels are stored at the integer width of `input_ids` (`int32`).
 
 A map's callable is pickled once per map, not per worker task (`_PickledOnceCallable`,
 `halo/data/pipeline/coordinated_map.py`), so a 190-worker bake of `HuggingFaceH4/ultrachat_200k` takes 69 s as chat

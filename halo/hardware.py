@@ -232,16 +232,16 @@ def _read_cgroup_file(path: str) -> str | None:
         return None
 
 
-def _own_cgroup_dirs() -> list[str]:
+def _own_cgroup_dirs(controller: str = "cpu") -> list[str]:
     """The directories of this process's cgroup and every ancestor up to the mount, in v2's unified hierarchy and
-    v1's cpu controller. A level the mount does not show reads as no quota, so the walk still reaches the mount's
+    v1's ``controller``. A level the mount does not show reads as no limit, so the walk still reaches the mount's
     root: v1 Docker mounts the container's own cgroup there, which ``/proc/self/cgroup`` names by its host path."""
     dirs = []
     for line in (_read_cgroup_file(_PROC_SELF_CGROUP) or "").splitlines():
         _, controllers, path = line.split(":", 2)
-        if controllers and "cpu" not in controllers.split(","):
+        if controllers and controller not in controllers.split(","):
             continue
-        mount = os.path.join(_CGROUP_ROOT, "cpu") if controllers else _CGROUP_ROOT
+        mount = os.path.join(_CGROUP_ROOT, controller) if controllers else _CGROUP_ROOT
         parts = [part for part in path.split("/") if part]
         dirs += [os.path.join(mount, *parts[:depth]) for depth in range(len(parts) + 1)]
     return dirs
@@ -266,6 +266,26 @@ def _cgroup_cpu_quota() -> int | None:
     systemd slice) binds every cgroup below it."""
     quotas = (_cpu_quota_at(directory) for directory in _own_cgroup_dirs())
     return min((quota for quota in quotas if quota is not None), default=None)
+
+
+def _memory_room_at(directory: str) -> int | None:
+    """Bytes the cgroup at ``directory`` may still allocate, or ``None`` with no limit: v2's ``memory.max`` (``max``
+    when unlimited) less ``memory.current``, else v1's ``memory.limit_in_bytes`` less ``memory.usage_in_bytes``."""
+    limit = _read_cgroup_file(os.path.join(directory, "memory.max"))
+    usage = _read_cgroup_file(os.path.join(directory, "memory.current"))
+    if limit is None:
+        limit = _read_cgroup_file(os.path.join(directory, "memory.limit_in_bytes"))
+        usage = _read_cgroup_file(os.path.join(directory, "memory.usage_in_bytes"))
+    if limit is None or usage is None or limit == "max":
+        return None
+    return max(0, int(limit) - int(usage))
+
+
+def available_ram_bytes() -> int | None:
+    """The smaller of :func:`available_host_ram_bytes` and the room under the tightest memory limit of this process's
+    cgroup and its ancestors, which ``MemAvailable`` does not show; ``None`` where neither can be read (non-Linux)."""
+    rooms = (_memory_room_at(directory) for directory in _own_cgroup_dirs("memory"))
+    return min((room for room in (available_host_ram_bytes(), *rooms) if room is not None), default=None)
 
 
 def available_cpu_count() -> int:
