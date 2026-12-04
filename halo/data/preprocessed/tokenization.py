@@ -304,12 +304,16 @@ def tokenize_dataset(
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
     text_mode = config.mode == "text"
+    if text_mode:
+        # Once here, not in each worker: the map's forked workers inherit the encoder with the tokenizer.
+        warm_text_encoder(tokenizer)
     tokenized = coordinated_map(
         dataset,
         _row_processor(config, tokenizer, eos_token_ids),
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
         batched=text_mode,
+        inherit_callable=text_mode,
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
     )

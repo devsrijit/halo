@@ -313,7 +313,11 @@ copies a killed bake left there. Completion-only labels are stored at the intege
 
 A map's callable is pickled once per map, not per worker task (`_PickledOnceCallable`,
 `halo/data/pipeline/coordinated_map.py`), so a 190-worker bake of `HuggingFaceH4/ultrachat_200k` takes 69 s as chat
-rows and 50 s as packed text.
+rows and 50 s as packed text. The tokenize map of `--mode text` pickles nothing where workers fork (the default
+start method on Linux): it asks `coordinated_map` for `inherit_callable`, and each forked worker takes the callable
+from the memory it inherits. The parent warms the encoder first (`warm_text_encoder`), so no worker unpickles a
+tokenizer or builds an encoder, as in the one-pass bake. Under another start method the map pickles its callable
+once and each worker builds its own encoder.
 
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
 packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no

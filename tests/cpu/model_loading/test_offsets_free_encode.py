@@ -335,7 +335,10 @@ def test_a_forked_worker_encodes_with_the_gigatoken_encoder_its_parent_warmed():
     assert ids == [_transformers_ids(_bpe_tokenizer(), text) for text in texts]
 
 
-def test_the_one_pass_bake_builds_the_encoder_and_the_code_point_table_once_before_its_workers(tmp_path, monkeypatch):
+@pytest.mark.parametrize("pack_sequences", [True, False], ids=["one-pass", "tokenize-map"])
+def test_a_text_bake_builds_the_encoder_and_the_code_point_table_once_before_its_forked_workers(
+    tmp_path, monkeypatch, pack_sequences
+):
     builds = tmp_path / "builds"
     fake = _RecordingEncoder()
 
@@ -355,18 +358,23 @@ def test_the_one_pass_bake_builds_the_encoder_and_the_code_point_table_once_befo
     fake.Tokenizer = _RecordedTokenizer
     monkeypatch.setattr(tokenizer_backend, "gigatoken", fake)
     monkeypatch.setattr(tokenizer_backend, "_stable_code_points", _recorded_table)
-    monkeypatch.setattr(multiprocess, "Pool", multiprocess.get_context("fork").Pool)
     monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "hf_datasets"))
     texts = [f"{_CORPUS[index % 4]} {index} {_LATER_CODE_POINTS[index % 4]}" for index in range(2300)]
     config = PreprocessingConfig(
-        model_name_or_path="fake/model", mode="text", max_length=4096, num_proc=2, pack_sequences=True
+        model_name_or_path="fake/model", mode="text", max_length=4096, num_proc=2, pack_sequences=pack_sequences
     )
-
-    packed = tokenize_and_pack_text(Dataset.from_dict({"text": texts}), _bpe_tokenizer(), config)
+    bake = tokenize_and_pack_text if pack_sequences else tokenize_dataset
+    held = multiprocess.get_start_method(allow_none=True)
+    multiprocess.set_start_method("fork", force=True)
+    try:
+        baked = bake(Dataset.from_dict({"text": texts}), _bpe_tokenizer(), config)
+    finally:
+        multiprocess.set_start_method(held, force=True)
 
     plain = _bpe_tokenizer()
     reference = [[*_transformers_ids(plain, text), plain.eos_token_id] for text in texts]
-    assert sorted(map(tuple, _documents(packed))) == sorted(map(tuple, reference))
+    documents = _documents(baked) if pack_sequences else baked["input_ids"]
+    assert sorted(map(tuple, documents)) == sorted(map(tuple, reference))
     assert builds.read_text().split("\n")[:-1] == [f"encoder {os.getpid()}", f"table {os.getpid()}"]
 
 
