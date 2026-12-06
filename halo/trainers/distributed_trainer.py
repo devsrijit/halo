@@ -57,6 +57,7 @@ from halo.runtime.collectives import barrier
 from halo.runtime.filesystem import verify_output_filesystem_sharing
 from halo.runtime.ranks import (
     get_global_rank,
+    get_global_world_size,
     is_global_main_process,
 )
 from halo.trainers.construction.accelerator import AcceleratorMixin, accelerate_manages_ddp, accelerate_manages_fsdp
@@ -426,6 +427,10 @@ class DistributedTrainerMixin(
         self._ep_config = ep_layers[0].ep_config if ep_layers else None
 
         self._wrap_for_parallel_mode()
+        # No other rank holds gradients, no gradient is a DTensor and no mode installed a clip: the clip is torch's.
+        one_plain_rank = get_global_world_size() == 1 and not self._fsdp_wrapped
+        if one_plain_rank and "clip_grad_norm_" not in vars(self.accelerator):
+            self._install_one_device_clip()
 
         if self._fsdp_wrapped:
             reject_peft_model_below_fsdp2_root(

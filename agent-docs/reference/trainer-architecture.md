@@ -21,7 +21,7 @@ its concern:
 | `parallelism/mode_setup.py` | `ModeSetupMixin`: the mode ladder (`_wrap_for_parallel_mode`), every per-mode FSDP2 wrap and the QLoRA sync install, `_fsdp_excluded_params`, the CP wrapper adoption, `reject_unsynced_trainable_params` (COLLECTIVE) |
 | `parallelism/ep_layers.py` | `EPLayersMixin`: the model's EP layers (`_ep_layers()`), their parameter-id sets (one `_param_id_caches` store, cleared after the wrap), EP-safe gradient checkpointing; `resolve_use_reentrant`, and `apply_checkpointing_args`, which writes the checkpoint kwargs under both `gradient_checkpointing*` and `activation_checkpointing*` |
 | `parallelism/grad_sync.py` | `GradientSyncMixin`: the grad-accum window, the QLoRA / deferred-EP / TP-replicated grad sweeps and their step-pre-hooks |
-| `parallelism/grad_clipping.py` | `GradientClippingMixin`: the EP / TP / QLoRA `clip_grad_norm_` replacements and the EP/DTensor-aware global norm they reduce; `pp_clip_grad_norm` and the clip primitives |
+| `parallelism/grad_clipping.py` | `GradientClippingMixin`: the EP / TP / QLoRA / one-device `clip_grad_norm_` replacements and the EP/DTensor-aware global norm they reduce; `pp_clip_grad_norm` and the clip primitives |
 | `parallelism/pipeline_trainer.py` | `PipelineTrainerMixin`: the PP split, setup, schedule-driven step and eval, inert unless `pp_size > 1` |
 | `parallelism/tp_leader.py` | `TPLeaderBroadcastMixin`: object and tensor broadcasts from the TP/ETP-group leader (the GRPO generation paths) |
 | `loop/module_walks.py` | `ModuleWalks`: the model's module and parameter lists, kept between steps. `DistributedTrainerMixin.training_step` installs it on the model that the loop steps, through the callback `ModuleWalksForRun` that removes it at `on_train_end`, so the loop's `model.train()`, `model.zero_grad()` and `model.parameters()` make no walk while an identity check finds every module's children and parameters unchanged. A changed tree, another argument, or a module with its own `train` or walk method takes the method of the class |
@@ -363,6 +363,12 @@ The TP clip, and the EP clip under any other optimizer, scale every local gradie
 in place (`scale_shards_to_max_norm_`). Under EP with AdamWBF16 stepping exactly the clipped parameters
 that hold gradients, the EP clip hands the coefficient to the optimizer instead (`defer_grad_scale`),
 which multiplies it into each gradient inside its fused step; the gradients stay unscaled until then.
+
+A run on one device with no parallel mode keeps torch's clip (`_install_one_device_clip`). With AdamWBF16
+stepping exactly the clipped parameters that hold gradients, it takes torch's norm (`get_total_norm`) and hands
+torch's coefficient (`torch_clip_coefficient`) to the same `defer_grad_scale`. The pass that scales each gradient
+in place does not run. A grad scaler, another optimizer, or a gradient that is not a dense bf16 or fp32 tensor of
+one device keeps the clip accelerate installed.
 
 ## Optimizer construction
 

@@ -61,6 +61,24 @@ def clip_coefficient(max_norm: float | torch.Tensor, total_norm: torch.Tensor) -
     return torch.nan_to_num(max_norm / (total_norm + 1e-6), nan=1.0).clamp(max=1.0)
 
 
+def torch_clip_coefficient(max_norm: float, total_norm: torch.Tensor) -> torch.Tensor:
+    """The coefficient of ``torch.nn.utils.clip_grads_with_norm_``: in the dtype of ``total_norm`` and with no guard
+    for a NaN norm."""
+    return torch.clamp(float(max_norm) / (total_norm + 1e-6), max=1.0)
+
+
+def scale_then_step_is_one_kernel(grads: list[torch.Tensor]) -> bool:
+    """True where a scale deferred to AdamWBF16 gives what torch's in-place scale gives: dense gradients of one device
+    whose coefficient keeps every bit as fp32."""
+    return bool(grads) and all(
+        type(g) is torch.Tensor
+        and g.layout is torch.strided
+        and g.device == grads[0].device
+        and g.dtype in (torch.bfloat16, torch.float32)
+        for g in grads
+    )
+
+
 def scale_shards_to_max_norm_(
     shards: list[torch.Tensor], max_norm: float | torch.Tensor, total_norm: torch.Tensor
 ) -> None:
@@ -111,6 +129,27 @@ class GradientClippingMixin:
         self.accelerator.clip_grad_norm_ = self._global_norm_clip(
             "Tensor-parallel", self._sync_tp_replicated_grads, defer_to_optimizer=False
         )
+
+    def _install_one_device_clip(self) -> None:
+        """With no parallel mode the clip is torch's: one pass for the norm and one pass that scales each gradient.
+        AdamWBF16 takes the coefficient of that clip into its step, so the second pass does not run. Any other
+        optimizer, gradient type or grad scaler keeps the clip accelerate installed."""
+        base_clip = self.accelerator.clip_grad_norm_
+
+        def clip_grad_norm_(parameters, max_norm, norm_type=2):
+            params = list(parameters)
+            grads = [p.grad for p in params if p.grad is not None]
+            deferred = None
+            if getattr(self.accelerator, "scaler", None) is None and scale_then_step_is_one_kernel(grads):
+                deferred = self._grad_scale_deferring_optimizer(params)
+            if deferred is None:
+                return base_clip(params, max_norm, norm_type)
+            # The norm torch's clip takes, so the coefficient and the returned norm keep their bits.
+            total_norm = torch.nn.utils.get_total_norm(grads, norm_type)
+            deferred.defer_grad_scale(torch_clip_coefficient(max_norm, total_norm))
+            return total_norm
+
+        self.accelerator.clip_grad_norm_ = clip_grad_norm_
 
     def _install_qlora_clip(self) -> None:
         """Run the QLoRA DP average, a post-backward sweep, ahead of the norm, so every rank clips by the
