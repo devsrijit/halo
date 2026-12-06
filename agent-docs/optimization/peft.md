@@ -693,6 +693,18 @@ A dense adapter it refuses merges in memory; one holding expert LoRA folds only 
 `merge_expert_lora_on_save: true`. The base's `config.json` and tokenizer files are copied, the adapter's tokenizer
 replaces them, and the adapter config lands in `original_adapter_config/`.
 
+### Adapter forward
+
+`halo/models/lora_forward.py` replaces the `forward` of PEFT's LoRA `Linear` at import. A layer with one plain active
+adapter runs the operations of PEFT's forward in the same order and on the same dtypes: base layer, input cast,
+dropout, `lora_A`, `lora_B`, scale, add, cast back. The output, the gradients and the dropout draws keep their bits.
+Each call reads the adapter state again, so a merge, a disable or `set_adapter` takes effect at the next call. Extra
+arguments (`adapter_names`), a subclass, disabled or merged adapters, several active adapters and a variant such as
+DoRA run PEFT's forward. The change removes Python work only, 1.3 to 1.5 µs for each call on an Apple M5
+core; the kernel launches of an adapted projection stay
+([GPU Training Theory](../reference/gpu-training-theory.md)). `tests/cpu/peft/test_lora_single_adapter_forward.py`
+compares both forwards bit for bit.
+
 ## Tests and benchmarks
 
 ```bash

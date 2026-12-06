@@ -16,6 +16,7 @@ from peft.tuners.lora.variants import (
 from peft.tuners.tuners_utils import BaseTunerLayer
 from peft.utils import ModulesToSaveWrapper
 
+import halo.models.lora_forward  # noqa: F401  installs the single-adapter forward on PEFT's LoRA Linear
 from halo.models.introspection.module_tree import embedding_module, find_module_path
 
 # Exact types, as a subclass (torchao, Intel Neural Compressor) overrides the merge.
