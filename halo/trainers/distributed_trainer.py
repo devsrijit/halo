@@ -83,6 +83,7 @@ from halo.trainers.construction.training_args_overrides import (
 from halo.trainers.loop.checkpointing import CheckpointingMixin
 from halo.trainers.loop.dataloaders import DataParallelLoaderMixin
 from halo.trainers.loop.evaluation import EvaluationMixin
+from halo.trainers.loop.module_walks import ModuleWalksForRun
 from halo.trainers.loop.step_guard import NonFiniteStepGuardMixin
 from halo.trainers.metrics.token_metrics import TokenMetricsMixin
 from halo.trainers.parallelism.adapter_rules import (
@@ -220,6 +221,9 @@ class DistributedTrainerMixin(
     LOSS_IS_OWN_MEAN: ClassVar[bool] = False
     # A trainer's way around holding a frozen reference, named by every reference warning and refusal.
     REFERENCE_ALTERNATIVES: ClassVar[ReferenceAlternatives] = PREFERENCE_REFERENCE_ALTERNATIVES
+
+    # The walks :meth:`training_step` keeps for the model a run steps; a callback, so the end of the run removes them.
+    _module_walks: ModuleWalksForRun | None = None
 
     @classmethod
     def declared_row_length(cls, training_config, *sources) -> int | None:
@@ -616,6 +620,12 @@ class DistributedTrainerMixin(
     def training_step(self, model, inputs, num_items_in_batch=None):
         """Arm FSDP2's per-window toggles and complete its post-backward after the inherited step. COLLECTIVE once a
         step's last backward is done, which frees the DeepEP buffers its grows retired."""
+        # The base loop calls ``train()``, ``zero_grad()`` and ``parameters()`` on ``model`` at each step of a run.
+        if getattr(self, "is_in_train", False):
+            if self._module_walks is None:
+                self._module_walks = ModuleWalksForRun()
+                self.add_callback(self._module_walks)
+            self._module_walks.install(model)
         self._accumulate_unmasked_output_tokens(self._extract_output_token_count(inputs))
         self._accumulate_attention_flops(inputs)
         if self._pp_runner is not None:

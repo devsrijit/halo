@@ -24,6 +24,7 @@ its concern:
 | `parallelism/grad_clipping.py` | `GradientClippingMixin`: the EP / TP / QLoRA `clip_grad_norm_` replacements and the EP/DTensor-aware global norm they reduce; `pp_clip_grad_norm` and the clip primitives |
 | `parallelism/pipeline_trainer.py` | `PipelineTrainerMixin`: the PP split, setup, schedule-driven step and eval, inert unless `pp_size > 1` |
 | `parallelism/tp_leader.py` | `TPLeaderBroadcastMixin`: object and tensor broadcasts from the TP/ETP-group leader (the GRPO generation paths) |
+| `loop/module_walks.py` | `ModuleWalks`: the model's module and parameter lists, kept between steps. `DistributedTrainerMixin.training_step` installs it on the model that the loop steps, through the callback `ModuleWalksForRun` that removes it at `on_train_end`, so the loop's `model.train()`, `model.zero_grad()` and `model.parameters()` make no walk while an identity check finds every module's children and parameters unchanged. A changed tree, another argument, or a module with its own `train` or walk method takes the method of the class |
 | `loop/step_guard.py` | `NonFiniteStepGuardMixin`: the optimizer step a non-finite global gradient norm would take, skipped or raised on ([Non-finite steps](#non-finite-steps)) |
 | `construction/trainer_rules.py`, `parallelism/pipeline_rules.py`, `parallelism/adapter_rules.py` | Every construction refusal as a pure `reject_*` over explicit inputs; `pipeline_rules.py` holds the PP ones, and the adapter rules cover LoRA, PEFT and native expert LoRA under the parallelism modes |
 
