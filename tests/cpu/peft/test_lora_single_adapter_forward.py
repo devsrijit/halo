@@ -16,8 +16,6 @@ from peft.tuners.lora.layer import Linear as LoraLinear
 import halo.models.lora_forward as lora_forward
 import halo.models.peft_adapters  # noqa: F401  the import that installs the forward in a run
 
-pytestmark = pytest.mark.cpu
-
 _STOCK = lora_forward.peft_linear_forward
 
 # The LoRA settings of the reference rows qwen3-4b-sft-lora-1gpu and muse-glimmer-30b-sft-lora-1gpu. Neither config
@@ -266,3 +264,7 @@ def test_a_copy_runs_its_own_adapter_and_hooks_still_fire(peft_calls):
     layer(x)
     assert len(seen) == 4
     assert not peft_calls
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

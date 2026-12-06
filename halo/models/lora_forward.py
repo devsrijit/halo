@@ -5,6 +5,8 @@ import torch
 import torch.nn as nn
 from peft.tuners.lora.layer import Linear as LoraLinear
 
+from halo.models.gradient_checkpointing import patch_layer_forward
+
 peft_linear_forward = LoraLinear.forward
 
 
@@ -32,4 +34,4 @@ def single_adapter_forward(self: LoraLinear, x: torch.Tensor, *args, **kwargs) -
     return (result + update).to(result.dtype)
 
 
-LoraLinear.forward = single_adapter_forward
+patch_layer_forward(LoraLinear, single_adapter_forward)
