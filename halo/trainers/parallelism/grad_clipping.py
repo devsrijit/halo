@@ -13,6 +13,7 @@ from torch.distributed.tensor import DTensor
 
 from halo.distributed.mesh import MeshDim, dp_group, mesh_dim_names, tp_group
 from halo.hardware import current_device
+from halo.trainers.loop.module_walks import has_same_objects
 from halo.trainers.parallelism.ep_layers import require_ep_config
 
 
@@ -154,9 +155,14 @@ class GradientClippingMixin:
         optimizer = getattr(optimizer, "optimizer", optimizer)  # accelerate's AcceleratedOptimizer wrapper
         if optimizer is None or not hasattr(optimizer, "defer_grad_scale"):
             return None
-        clipped = {id(p) for p in params if p.grad is not None}
-        stepped = {id(p) for group in optimizer.param_groups for p in group["params"] if p.grad is not None}
-        return optimizer if clipped == stepped else None
+        stepped = [p for group in optimizer.param_groups for p in group["params"]]
+        kept = getattr(self, "_clip_hand_off", None)
+        if kept is None or not (has_same_objects(params, kept[0]) and has_same_objects(stepped, kept[1])):
+            clipped_ids, stepped_ids = {id(p) for p in params}, {id(p) for p in stepped}
+            # The two sets with gradients are equal exactly when no parameter of only one list holds a gradient.
+            in_one_list = [p for p in (*params, *stepped) if (id(p) in clipped_ids) != (id(p) in stepped_ids)]
+            kept = self._clip_hand_off = (list(params), stepped, in_one_list)
+        return None if any(p.grad is not None for p in kept[2]) else optimizer
 
     def _compute_global_grad_norm(self, params: list[nn.Parameter]) -> torch.Tensor:
         """COLLECTIVE. Each bucket reduces over the group that tiles its shards once. Every reduce is gated on config,

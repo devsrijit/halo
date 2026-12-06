@@ -33,7 +33,8 @@ def _values(mappings: list[dict]) -> list:
     return [value for mapping in mappings for value in mapping.values()]
 
 
-def _same_objects(left: list, right: list) -> bool:
+def has_same_objects(left: list, right: list) -> bool:
+    """By identity and in order. ``==`` on two parameters would compare their elements."""
     return len(left) == len(right) and all(map(is_, left, right))
 
 
@@ -126,7 +127,7 @@ class ModuleWalks:
         if modules is None:
             return False
         child_maps = [module._modules for module in modules]
-        return [len(children) for children in child_maps] == self._child_counts and _same_objects(
+        return [len(children) for children in child_maps] == self._child_counts and has_same_objects(
             _values(child_maps), self._children
         )
 
@@ -134,7 +135,7 @@ class ModuleWalks:
         if not self._holds_same_modules():
             return False
         parameter_maps = [module._parameters for module in self._modules]
-        return [len(parameters) for parameters in parameter_maps] == self._parameter_counts and _same_objects(
+        return [len(parameters) for parameters in parameter_maps] == self._parameter_counts and has_same_objects(
             _values(parameter_maps), self._registered
         )
 
