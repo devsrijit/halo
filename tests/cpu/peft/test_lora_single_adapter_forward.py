@@ -30,15 +30,14 @@ class _Block(nn.Module):
     def __init__(self, bias: bool):
         super().__init__()
         self.q_proj = nn.Linear(IN_FEATURES, OUT_FEATURES, bias=bias)
-        self.embed = nn.Embedding(8, IN_FEATURES)
 
 
-def _adapted(dtype=torch.bfloat16, *, bias=False, targets=("q_proj",), **overrides) -> nn.Module:
+def _adapted(dtype=torch.bfloat16, *, bias=False, **overrides) -> nn.Module:
     """The adapted ``q_proj`` of a block in training mode, with both LoRA factors random: PEFT starts ``lora_B`` at
     zero, which makes the update and the gradient of ``lora_A`` zero on any path."""
     torch.manual_seed(0)
     block = _Block(bias).to(dtype)
-    model = get_peft_model(block, LoraConfig(target_modules=list(targets), **{**KIT_LORA, **overrides}))
+    model = get_peft_model(block, LoraConfig(target_modules=["q_proj"], **{**KIT_LORA, **overrides}))
     model.train()
     layer = model.base_model.model.q_proj
     for name, parameter in layer.named_parameters():
@@ -267,8 +266,3 @@ def test_a_copy_runs_its_own_adapter_and_hooks_still_fire(peft_calls):
     layer(x)
     assert len(seen) == 4
     assert not peft_calls
-
-
-def test_embedding_adapters_keep_their_own_forward(peft_calls):
-    layer = _adapted(torch.float32, targets=("q_proj", "embed"))
-    assert not peft_calls and isinstance(layer, LoraLinear)

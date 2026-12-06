@@ -700,10 +700,8 @@ adapter runs the operations of PEFT's forward in the same order and on the same 
 dropout, `lora_A`, `lora_B`, scale, add, cast back. The output, the gradients and the dropout draws keep their bits.
 Each call reads the adapter state again, so a merge, a disable or `set_adapter` takes effect at the next call. Extra
 arguments (`adapter_names`), a subclass, disabled or merged adapters, several active adapters and a variant such as
-DoRA run PEFT's forward. The change removes Python work only, 1.3 to 1.5 µs for each call on an Apple M5
-core; the kernel launches of an adapted projection stay
-([GPU Training Theory](../reference/gpu-training-theory.md)). `tests/cpu/peft/test_lora_single_adapter_forward.py`
-compares both forwards bit for bit.
+DoRA run PEFT's forward. The change removes Python work only: the kernel launches of an adapted projection stay.
+`tests/cpu/peft/test_lora_single_adapter_forward.py` compares both forwards bit for bit.
 
 ## Tests and benchmarks
 
