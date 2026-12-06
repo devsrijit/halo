@@ -10,6 +10,7 @@ from functools import partial
 from typing import Any
 
 import datasets
+import pyarrow as pa
 import torch
 import torch.distributed as dist
 from accelerate.data_loader import BatchSamplerShard, prepare_data_loader
@@ -17,6 +18,7 @@ from accelerate.utils import recursively_apply
 from torch.utils.data import DataLoader
 from transformers.trainer_utils import seed_worker
 
+from halo.data.collators.padded import reads_whole_token_rows
 from halo.distributed.context_parallel.sequence_chunks import LeftPaddingGuard
 from halo.hardware import current_device
 from halo.runtime.collectives import all_gather_cat
@@ -212,6 +214,24 @@ class DataParallelLoaderMixin:
             for column in getattr(getattr(self, "data_collator", None), "required_dataset_columns", ()):
                 if column not in self._signature_columns:
                     self._signature_columns.append(column)
+
+    def _remove_unused_columns(self, dataset, description=None):
+        """Rows for a collator that copies whole token rows (:func:`reads_whole_token_rows`) leave Arrow as int64
+        arrays of the columns it reads. No row becomes a Python list, and no unread column is decoded."""
+        dataset = super()._remove_unused_columns(dataset, description=description)
+        if not reads_whole_token_rows(self.data_collator) or dataset.format["type"] is not None:
+            return dataset
+        # The length-grouped sampler reads rows of this dataset by its tokenizer's input name.
+        if self.args.train_sampling_strategy == "group_by_length":
+            return dataset
+        columns = [column for column in ("input_ids", "labels") if column in dataset.column_names]
+        types = [dataset.data.schema.field(column).type for column in columns]
+        if "input_ids" not in columns or not all(
+            (pa.types.is_list(kind) or pa.types.is_large_list(kind)) and pa.types.is_integer(kind.value_type)
+            for kind in types
+        ):
+            return dataset
+        return dataset.with_format("numpy", columns=columns)
 
     def _run_epoch(self, model, epoch, train_dataloader, *args, **kwargs):
         """Stamp ``epoch`` onto the whole sampler chain, which the base's own probes can miss on a resumed chain."""

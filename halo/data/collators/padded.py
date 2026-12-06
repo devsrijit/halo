@@ -62,6 +62,17 @@ class DataCollatorForLanguageModelingWithVarlen(TRLDataCollatorForLanguageModeli
         return batch
 
 
+def reads_whole_token_rows(collator) -> bool:
+    """True for TRL's SFT collator on padded rows. It reads ``input_ids`` and ``labels`` only, copies each row with
+    ``torch.tensor`` and builds its own mask, so an int64 array row collates to the batch a list row gives."""
+    return (
+        getattr(type(collator), "torch_call", None)
+        in (TRLDataCollatorForLanguageModeling.torch_call, DataCollatorForLanguageModelingWithVarlen.torch_call)
+        and not collator.padding_free
+        and not collator.return_position_ids
+    )
+
+
 def collate_preserving_precomputed_labels(
     super_call: Callable[[list[Any]], dict[str, Any]],
     examples: list[Any],

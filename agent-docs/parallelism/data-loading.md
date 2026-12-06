@@ -42,6 +42,12 @@ dispatch rank process the same batch.
 `non_dp_replication_factor > 1` (more than one rank sees each batch: TP, CP, ETP or PP) or a
 pre-sharded dataset. Otherwise (DDP, EP-only, HSDP) it uses the base Trainer flow.
 
+On both paths the rows for TRL's SFT collator on padded rows (`reads_whole_token_rows`,
+`halo/data/collators/padded.py`) leave Arrow as int64 NumPy arrays of `input_ids` and `labels`. No row
+becomes a Python list and the stored `attention_mask` is not decoded, since that collator builds its own
+mask. The batch is the one that list rows give. Any other collator, a dataset with a format already set,
+and `train_sampling_strategy: group_by_length` keep list rows.
+
 On the custom path `_prepare_dataloader()` wraps the loader through Accelerate's
 `prepare_data_loader`, passing the DP size and rank as `num_processes=data_parallel_size` and
 `process_index=data_parallel_rank`. For pre-sharded
