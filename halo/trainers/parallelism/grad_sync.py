@@ -25,6 +25,18 @@ from halo.trainers.parallelism.grad_clipping import is_clipping_enabled
 logger = logging.getLogger(__name__)
 
 
+def divide_expert_grads_(grads: list[torch.Tensor], divisor: int) -> None:
+    """Per-tensor ``div_``, whose CUDA kernel multiplies by the reciprocal unlike ``_foreach_div_``'s true divide, is
+    the rounding single-group expert grads train with. A power of two has an exact reciprocal and gives an exact
+    quotient in fp32, so both kernels round the same value and one ``_foreach_div_`` stands for the loop."""
+    if divisor > 0 and divisor & (divisor - 1) == 0 and all(type(grad) is torch.Tensor for grad in grads):
+        if grads:
+            torch._foreach_div_(grads, divisor)
+        return
+    for grad in grads:
+        grad.div_(divisor)
+
+
 def register_grad_sync_step_hook(
     trainer, flag_attr: str, enabled: Callable[[], bool], action: Callable[[], None]
 ) -> None:
@@ -177,11 +189,8 @@ class GradientSyncMixin:
 
         if not ep_cfg.sweep_reduces_across_replicas:
             # One EP group, its router averaged by the in-backward hook: the combine already summed every rank's
-            # tokens, so the experts take only the divide, with no collective. Per-tensor div_, whose CUDA kernel
-            # multiplies by the reciprocal unlike _foreach_div_'s true divide, is the rounding single-group expert
-            # grads train with.
-            for grad in (param.grad for param in expert_params if param.grad is not None):
-                grad.div_(expert_divisor)
+            # tokens, so the experts take only the divide, with no collective.
+            divide_expert_grads_([param.grad for param in expert_params if param.grad is not None], expert_divisor)
             return
 
         if replica_group is not None:
