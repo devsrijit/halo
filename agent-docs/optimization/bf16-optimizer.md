@@ -31,7 +31,7 @@ A resumed run restores `step` with the optimizer state, so it rounds exactly as 
 
 ## Fused launch
 
-On sm_100 and sm_103 (B200, B300) one launch steps up to 256 bf16 parameters that share a device, dtypes and launch specialization, so a step costs a few launches whatever the parameter count. On any other GPU, Hopper included, each launch steps one parameter. The optimizer's build line names the step the run's bf16 parameters take: `fused Triton step, up to 256 per launch`, `up to 1 per launch`, or `eager step` off CUDA.
+On sm_90, sm_100 and sm_103 (H100 and H200, B200, B300) one launch steps up to 256 bf16 parameters that share a device, dtypes and launch specialization, so a step costs a few launches whatever the parameter count. On any other GPU each launch steps one parameter. The optimizer's build line names the step the run's bf16 parameters take: `fused Triton step, up to 256 per launch`, `up to 1 per launch`, or `eager step` off CUDA.
 
 A table holds one row per tensor of a launch: its local-shard offsets, element count, scalars, seed and first program. The host builds the tables of every launch of a step back to back and copies them to the device once, pinned and non-blocking, so the launches go out together after the last parameter is read. Each program steps up to 16 consecutive 1024-element blocks of one tensor, which it finds by binary search over the first-program column (8 probes at the cap). The block's index within its tensor keys the Philox counter, so every element draws the noise a launch over its tensor alone would, and the result is bit-identical to stepping each tensor in its own launch.
 
@@ -137,7 +137,7 @@ torchrun --nproc_per_node=1 tests/gpu/optimizers/test_adamw_bf16.py
 # Fused launch vs per-tensor launches, bit for bit, incl. FSDP2 shards, resume and Qwen3-8B scale (2 GPUs)
 torchrun --nproc_per_node=2 tests/gpu/optimizers/test_adamw_bf16_fused.py
 
-# Launch tables, the kernel comparison under Triton's interpreter, the per-element code compiled for sm_90, sm_100 and sm_103 (CPU)
+# Launch tables, the kernel comparison under Triton's interpreter, the per-element code compiled for sm_80, sm_90, sm_100 and sm_103 (CPU)
 python tests/cpu/optimizers/test_adamw_bf16_fused_launch.py
 
 # The device skip flag on every path of AdamWBF16 and Muon, interpreted for the Triton ones (CPU)
