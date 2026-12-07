@@ -1,9 +1,10 @@
 """``single_adapter_forward`` gives PEFT's LoRA ``Linear`` the bits of PEFT's own forward: the output, the gradient
 of the input and of each LoRA parameter, and the dropout draws. Every case outside one plain active adapter runs
-PEFT's forward."""
+PEFT's forward, and the linears take an activation's leading dimensions folded."""
 
 import copy
 import itertools
+import types
 
 import pytest
 import torch
@@ -48,17 +49,19 @@ def _lora_parameters(layer) -> dict[str, torch.Tensor]:
     return {name: parameter for name, parameter in layer.named_parameters() if "lora_" in name}
 
 
-def _run(layer, forward, x, *, autocast: bool, **kwargs):
-    """Output, gradients and the generator state after one forward and backward from a fixed seed."""
+def _run(layer, forward, x, *, autocast: bool, leaf: bool = True, **kwargs):
+    """Output, gradients and the generator state after one forward and backward from a fixed seed. With ``leaf`` off
+    the layer takes the output of an op, as a layer inside a model does."""
     layer.zero_grad()
-    x = x.clone().requires_grad_()
+    source = x.clone().requires_grad_()
+    x = source if leaf else source.clone()
     torch.manual_seed(7)
     with torch.autocast("cpu", dtype=torch.bfloat16, enabled=autocast):
         out = forward(layer, x, **kwargs)
     weights = torch.linspace(-1.0, 1.0, out.numel(), dtype=torch.float32).reshape(out.shape)
     (out.float() * weights).sum().backward()
     grads = {name: parameter.grad.clone() for name, parameter in _lora_parameters(layer).items()}
-    return out.detach(), x.grad, grads, torch.get_rng_state()
+    return out.detach(), source.grad, grads, torch.get_rng_state()
 
 
 def _assert_same_bits(got, want):
@@ -91,12 +94,23 @@ def _input(dtype, batch=2):
     return torch.randn(batch, 5, IN_FEATURES, generator=torch.Generator().manual_seed(3)).to(dtype)
 
 
-def _compare(layer, x, *, autocast, peft_calls, expect_peft_calls, **kwargs):
-    want = _run(layer, _STOCK, x, autocast=autocast, **kwargs)
+def _compare(layer, x, *, autocast, peft_calls, expect_peft_calls, leaf=True, **kwargs):
+    want = _run(layer, _STOCK, x, autocast=autocast, leaf=leaf, **kwargs)
     del peft_calls[:]
-    got = _run(layer, lambda module, value, **kw: module(value, **kw), x, autocast=autocast, **kwargs)
+    got = _run(layer, lambda module, value, **kw: module(value, **kw), x, autocast=autocast, leaf=leaf, **kwargs)
     assert len(peft_calls) == expect_peft_calls
     _assert_same_bits(got, want)
+
+
+def _linear_input_dims(layer, x) -> list[int]:
+    """The dimensions of the input the base layer, ``lora_A`` and ``lora_B`` take in one call of ``layer``."""
+    dims = []
+    linears = (layer.base_layer, layer.lora_A["default"], layer.lora_B["default"])
+    handles = [linear.register_forward_pre_hook(lambda module, args: dims.append(args[0].dim())) for linear in linears]
+    layer(x)
+    for handle in handles:
+        handle.remove()
+    return dims
 
 
 def test_the_forward_is_installed_on_the_plain_linear_only():
@@ -133,6 +147,69 @@ def test_other_plain_configurations_match_peft_bit_for_bit(overrides, autocast, 
     layer = _adapted(bias=overrides.pop("bias", False), **overrides)
     layer.train(training)
     _compare(layer, _input(torch.bfloat16), autocast=autocast, peft_calls=peft_calls, expect_peft_calls=0)
+
+
+@pytest.mark.parametrize("leading", [(2, 5), (1, 5), (2, 3, 5)], ids=str)
+@pytest.mark.parametrize(
+    ("dtype", "autocast", "dropout"),
+    list(itertools.product((torch.float32, torch.bfloat16), (False, True), (0.05, 0.0))),
+)
+def test_an_activation_reaches_the_linears_folded_and_matches_peft(leading, dtype, autocast, dropout, peft_calls):
+    layer = _adapted(dtype, lora_dropout=dropout)
+    x = torch.randn(*leading, IN_FEATURES, generator=torch.Generator().manual_seed(3)).to(dtype)
+    with torch.autocast("cpu", dtype=torch.bfloat16, enabled=autocast):
+        assert _linear_input_dims(layer, x.clone()) == [2, 2, 2]
+    _compare(layer, x, autocast=autocast, peft_calls=peft_calls, expect_peft_calls=0, leaf=False)
+
+
+@pytest.mark.parametrize(
+    "overrides", [{"bias": True}, {"lora_bias": True, "bias": True}, {"use_rslora": True}], ids=str
+)
+@pytest.mark.parametrize("leading", [(2, 5), (2, 3, 5)], ids=str)
+@pytest.mark.parametrize("autocast", [False, True])
+def test_a_folded_activation_matches_peft_under_a_bias(overrides, leading, autocast, peft_calls):
+    overrides = dict(overrides)
+    layer = _adapted(bias=overrides.pop("bias", False), **overrides)
+    x = torch.randn(*leading, IN_FEATURES, generator=torch.Generator().manual_seed(3)).bfloat16()
+    assert _linear_input_dims(layer, x.clone()) == [2, 2, 2]
+    _compare(layer, x, autocast=autocast, peft_calls=peft_calls, expect_peft_calls=0, leaf=False)
+
+
+def _transposed(layer, x):
+    return x.transpose(0, 1), False
+
+
+def _grad_leaf(layer, x):
+    return x, True
+
+
+def _matrix(layer, x):
+    return x[0], False
+
+
+def _base_subclass(layer, x):
+    layer.base_layer.__class__ = type("LocalLinear", (nn.Linear,), {})
+    return x, False
+
+
+def _base_instance_forward(layer, x):
+    layer.base_layer.forward = types.MethodType(nn.Linear.forward, layer.base_layer)
+    return x, False
+
+
+@pytest.mark.parametrize("change", [_transposed, _grad_leaf, _matrix, _base_subclass, _base_instance_forward])
+@pytest.mark.parametrize("bias", [False, True])
+@pytest.mark.parametrize("autocast", [False, True])
+def test_other_inputs_and_base_layers_keep_their_shape_and_match_peft(change, bias, autocast, peft_calls):
+    """An input whose fold would copy it, a leaf autocast casts once, a matrix, and a base layer that is not a plain
+    ``nn.Linear``."""
+    layer = _adapted(torch.float32, bias=bias)
+    x, leaf = change(layer, _input(torch.float32))
+    probe = x.clone().requires_grad_() if leaf else x.clone()
+    assert probe.is_contiguous() == (change is not _transposed)
+    with torch.autocast("cpu", dtype=torch.bfloat16, enabled=autocast):
+        assert _linear_input_dims(layer, probe) == [x.dim()] * 3
+    _compare(layer, x, autocast=autocast, peft_calls=peft_calls, expect_peft_calls=0, leaf=leaf)
 
 
 def test_bf16_adapters_and_disabled_input_cast_match_peft(peft_calls):

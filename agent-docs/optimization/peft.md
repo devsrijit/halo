@@ -701,6 +701,9 @@ dropout, `lora_A`, `lora_B`, scale, add, cast back. The output, the gradients an
 Each call reads the adapter state again, so a merge, a disable or `set_adapter` takes effect at the next call. Extra
 arguments (`adapter_names`), a subclass, disabled or merged adapters, several active adapters and a variant such as
 DoRA run PEFT's forward. The change removes Python work only: the kernel launches of an adapted projection stay.
+A contiguous activation of three or more dimensions reaches a plain `nn.Linear` base layer and the two LoRA factors
+with its leading dimensions folded, as `linear` folds them itself before its `mm` or `addmm`, so a forward hook on
+one of the three sees a matrix. Dropout keeps the input's shape.
 `tests/cpu/peft/test_lora_single_adapter_forward.py` compares both forwards bit for bit.
 
 ## Tests and benchmarks
