@@ -35,11 +35,12 @@ from halo.optimizers.adamw_bf16 import (
     _launch_fused,
     _launch_tables,
     _specialization,
+    _step_tables,
     _tensors_per_launch,
     adamw_bf16_optimizer_from_args,
 )
 from halo.optimizers.stochastic_rounding import SR_BLOCK_SIZE, sr_param_index, sr_seed_pair
-from tests.common.adamw_bf16_reference import _per_parameter_kernel
+from tests.common.adamw_bf16_reference import CudaLabelledParameter, _per_parameter_kernel
 from tests.common.repo import probe_findings
 
 _HPARAMS = (0.9, 0.999, 1.0 / 3.0, 0.1, 1e-8, 1.0 - 1e-3, 1.0 - 0.9, 1.0 - 0.999)
@@ -72,6 +73,13 @@ import os
 os.environ["TRITON_INTERPRET"] = "1"
 from tests.common.adamw_bf16_reference import first_step_eager_mismatches
 print({_FIRST_STEP_MARKER!r} + "|".join(first_step_eager_mismatches()))
+"""
+_STEP_MARKER = "ADAMW_STEP_MISMATCHES:"
+_STEP_PROBE = """
+import os
+os.environ["TRITON_INTERPRET"] = "1"
+from tests.common.adamw_bf16_reference import optimizer_step_mismatches
+print({marker!r} + "|".join(optimizer_step_mismatches({tensors_per_launch})))
 """
 _TARGETS = tuple(GPUTarget("cuda", arch, 32) for arch in (90, 100, 103))
 # Hopper, the two Blackwell capabilities the multi-tensor launch is gated to, and two Blackwell ones outside it.
@@ -114,12 +122,6 @@ def _update(
     grad = torch.zeros_like(p) if grad is None else grad
     tensors = (p, grad, torch.zeros_like(p), torch.zeros_like(p))
     return _FusedUpdate(p, tensors, hparams, seed, _divisibility(tensors))
-
-
-class _CudaParameter(nn.Parameter):
-    @property
-    def is_cuda(self) -> bool:
-        return True
 
 
 @pytest.fixture
@@ -248,6 +250,28 @@ def test_tables_refuse_tensors_the_kernel_would_misread(grad):
         _launch_tables([good, _update(p, 2, grad=grad)])
 
 
+def test_step_tables_hold_each_launchs_tables_where_the_launcher_marks_them_aligned():
+    """Launches of 1, 3 and 2 tensors: an odd one ends its index rows off the 16-byte boundary."""
+    params = [torch.zeros(n, dtype=torch.bfloat16) for n in (40, 7, 1025, 3, 64, 9)]
+    hparams = [tuple(value * (1 + i / 8) for value in _HPARAMS) for i in range(len(params))]
+    updates = [_update(p, 100 + i, hparams=h) for i, (p, h) in enumerate(zip(params, hparams, strict=True))]
+    launches = [updates[:1], updates[1:4], updates[4:]]
+
+    index, scalars, spans = _step_tables(launches)
+
+    assert index.dtype == torch.int64 and scalars.dtype == torch.float32
+    assert _launcher_marks_divisible(index) and _launcher_marks_divisible(scalars)
+    assert len(spans) == len(launches)
+    for launch, (index_start, scalar_start, num_programs) in zip(launches, spans, strict=True):
+        want_index, want_scalars, want_programs = _launch_tables(launch)
+        got_index = index[index_start : index_start + want_index.numel()]
+        got_scalars = scalars[scalar_start : scalar_start + want_scalars.numel()]
+        assert torch.equal(got_index, want_index.flatten())
+        assert torch.equal(got_scalars, want_scalars.flatten())
+        assert num_programs == want_programs
+        assert _launcher_marks_divisible(got_index) and _launcher_marks_divisible(got_scalars)
+
+
 @pytest.mark.parametrize("table_size", [2, 3], ids=["smaller", "not_a_power_of_two"])
 def test_launch_refuses_a_table_its_lookup_cannot_cover(table_size):
     """The lookup halves a power-of-two table to one slot, so a tensor past it would resolve to another tensor's
@@ -351,8 +375,8 @@ def test_only_sm100_and_sm103_launch_many_tensors_at_once(capability, major_mino
 @pytest.mark.parametrize(
     ("parameter", "major_minor", "named_step"),
     [
-        (_CudaParameter, (10, 3), f"(SR, fused Triton step, up to {_MAX_TENSORS_PER_LAUNCH} per launch)"),
-        (_CudaParameter, (9, 0), "(SR, fused Triton step, up to 1 per launch)"),
+        (CudaLabelledParameter, (10, 3), f"(SR, fused Triton step, up to {_MAX_TENSORS_PER_LAUNCH} per launch)"),
+        (CudaLabelledParameter, (9, 0), "(SR, fused Triton step, up to 1 per launch)"),
         (nn.Parameter, (10, 3), "(SR, eager step)"),
     ],
     ids=["sm103", "sm90", "off_cuda"],
@@ -375,16 +399,18 @@ def test_the_build_line_names_the_step_the_bf16_params_take(capability, caplog, 
 def test_step_launches_full_chunks_from_each_steps_tensors(monkeypatch, capability, major_minor):
     """Grads reallocated between steps (an FSDP2 reshard) are addressed where they now live."""
     capability(major_minor)
-    launches = []
+    launches, pinned = [], []
     monkeypatch.setattr(
         adamw_bf16,
         "_launch_fused",
-        lambda updates, index, _, __, scale, ___, table_size: launches.append((updates[:], index, scale, table_size)),
+        lambda updates, index, hparams, _, scale, __, table_size: launches.append(
+            (updates[:], index, scale, table_size, hparams)
+        ),
     )
-    monkeypatch.setattr(torch.Tensor, "pin_memory", lambda self: self)
-    # Two full launches of the aligned key go out mid-step and leave it empty; the odd-sized key ends partial.
+    monkeypatch.setattr(torch.Tensor, "pin_memory", lambda self: pinned.append(self) or self)
+    # The aligned key fills two launches exactly; the odd-sized key ends partial.
     sizes = [32] * 250 + [33] * 5 + [0] + [32] * 262 + [33] * 5
-    params = [_CudaParameter(torch.zeros(n, dtype=torch.bfloat16)) for n in sizes]
+    params = [CudaLabelledParameter(torch.zeros(n, dtype=torch.bfloat16)) for n in sizes]
     optimizer = AdamWBF16([(f"w{i}", p) for i, p in enumerate(params)], lr=1e-2)
 
     for step in (1, 2):
@@ -403,6 +429,7 @@ def test_step_launches_full_chunks_from_each_steps_tensors(monkeypatch, capabili
         if scale is not None:
             optimizer.defer_grad_scale(scale)
         launches.clear()
+        pinned.clear()
         optimizer.step()
 
         aligned = [id(p) for p, n in zip(params, sizes, strict=True) if n == 32]
@@ -411,15 +438,23 @@ def test_step_launches_full_chunks_from_each_steps_tensors(monkeypatch, capabili
             cap = _MAX_TENSORS_PER_LAUNCH
             expected = [aligned[:cap], aligned[cap : 2 * cap], odd]
         else:
-            expected = [[id(p)] for p, n in zip(params, sizes, strict=True) if n]
-        assert [[id(update.param) for update in updates] for updates, _, _, _ in launches] == expected, step
+            expected = [[param] for param in (*aligned, *odd)]
+        assert [[id(update.param) for update in updates] for updates, *_ in launches] == expected, step
         width = _MAX_TENSORS_PER_LAUNCH if major_minor == (10, 0) else 1
-        assert {table_size for *_, table_size in launches} == {width}, "every launch searches the device's full table"
+        assert {table_size for *_, table_size, _ in launches} == {width}, "every launch searches the full table"
         assert all(
-            launched is None if scale is None else torch.equal(launched, scale) for _, _, launched, _ in launches
-        ), "every launch, the ones sent mid-step included, takes the step's deferred scale"
+            launched is None if scale is None else torch.equal(launched, scale) for _, _, launched, *_ in launches
+        ), "every launch takes the step's deferred scale"
+        assert [table.dtype for table in pinned] == [torch.int64, torch.float32], "one pinned copy per table"
+        for role in (1, 4):
+            storages = {launch[role].untyped_storage().data_ptr() for launch in launches}
+            assert len(storages) == 1, "every launch of the step reads the one copied table"
         assert [p._version for p in params] == [v + 1 for v in versions], "every fused param's version moves"
-        for updates, index, _, _ in launches:
+        for updates, index, _, _, hparams in launches:
+            want_index, want_hparams, _ = _launch_tables(updates)
+            assert index.shape == want_index.shape and torch.equal(index, want_index)
+            assert hparams.shape == want_hparams.shape and torch.equal(hparams, want_hparams)
+            assert _launcher_marks_divisible(index) and _launcher_marks_divisible(hparams)
             rows = index.tolist()
             assert rows[_ROW_SEED] == [update.seed for update in updates]
             for row, role in zip(_ROLE_ROWS, range(4), strict=True):
@@ -432,11 +467,14 @@ def test_step_launches_full_chunks_from_each_steps_tensors(monkeypatch, capabili
             ]
 
 
+@pytest.mark.parametrize("major_minor", [(10, 3), (8, 0)], ids=["sm103", "sm80"])
 @pytest.mark.parametrize("deferred", [False, True], ids=["plain", "clip_and_guard"])
-def test_a_changing_set_of_gradients_compiles_one_variant_per_specialization(monkeypatch, capability, deferred):
-    """An EP rank whose local experts get no tokens holds no gradient, so the count moves per step. Run on sm_103;
-    elsewhere every launch steps one tensor."""
-    capability((10, 3))
+def test_a_changing_set_of_gradients_compiles_one_variant_per_specialization(
+    monkeypatch, capability, deferred, major_minor
+):
+    """An EP rank whose local experts get no tokens holds no gradient, so the count moves per step. On sm_80 every
+    launch steps one tensor, and each reads its tables at another offset of the step's pair."""
+    capability(major_minor)
     monkeypatch.setattr(torch.Tensor, "pin_memory", lambda self: self)
     kernel = adamw_bf16._adam_bf16_sr_kernel
     bind = create_function_from_signature(kernel.signature, kernel.params, BaseBackend)
@@ -454,7 +492,7 @@ def test_a_changing_set_of_gradients_compiles_one_variant_per_specialization(mon
 
     monkeypatch.setattr(adamw_bf16, "_adam_bf16_sr_kernel", _Launcher())
     sizes = [32] * 300 + [33] * 5
-    params = [_CudaParameter(torch.zeros(n, dtype=torch.bfloat16)) for n in sizes]
+    params = [CudaLabelledParameter(torch.zeros(n, dtype=torch.bfloat16)) for n in sizes]
     optimizer = AdamWBF16([(f"w{i}", p) for i, p in enumerate(params)], lr=1e-2)
     # The 32-element key steps 300, 272, 257, 300 and 200 tensors, the 33-element key 5, 5, 5, 1 and 2.
     with_grads = [range(305), range(28, 305), range(43, 305), range(301), [*range(100, 300), 303, 304]]
@@ -571,6 +609,12 @@ def test_lookup_matches_the_block_scan_interpreted():
 
 def test_fused_kernel_matches_per_parameter_kernel_interpreted():
     assert probe_findings(_PROBE, _MARKER) == []
+
+
+@pytest.mark.parametrize("tensors_per_launch", [1, _MAX_TENSORS_PER_LAUNCH])
+def test_optimizer_step_matches_the_per_parameter_optimizer_interpreted(tensors_per_launch):
+    probe = _STEP_PROBE.format(marker=_STEP_MARKER, tensors_per_launch=tensors_per_launch)
+    assert probe_findings(probe, _STEP_MARKER) == []
 
 
 def test_fused_first_step_lands_where_float64_adamw_does_interpreted():

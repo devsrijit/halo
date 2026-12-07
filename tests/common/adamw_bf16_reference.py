@@ -5,12 +5,15 @@ imported, on CPU. Float arguments round to fp32 first, as the CUDA launcher does
 import math
 import struct
 from collections import defaultdict
+from unittest import mock
 
 import torch
+import torch.nn as nn
 import triton
 import triton.language as tl
 from torch import Tensor
 
+from halo.optimizers import adamw_bf16
 from halo.optimizers.adamw_bf16 import (
     _ADAM_NUM_WARPS,
     _BLOCKS_PER_PROGRAM,
@@ -52,6 +55,21 @@ CASE = (
     (3 * 1024 + 16, 6, 0.1, True),
     ((2 * _BLOCKS_PER_PROGRAM + 3) * 1024 + 5, 4, 0.1, False),
 )
+# (element count, dtype, param group): tensors of three launch specializations in two groups, an empty one and an
+# fp32 one, which takes the plain step. Group 1 does not decay and runs at its own lr.
+STEP_CASE = (
+    (4099, torch.bfloat16, 0),
+    (1024, torch.bfloat16, 1),
+    (33, torch.bfloat16, 0),
+    (0, torch.bfloat16, 1),
+    (17, torch.float32, 0),
+    (2048, torch.bfloat16, 0),
+    (1, torch.bfloat16, 1),
+    (1040, torch.bfloat16, 1),
+    (35, torch.bfloat16, 0),
+)
+# Its grad is absent on the second step.
+STEP_CASE_INTERMITTENT = 5
 _BOUNDARY = _DIVISIBILITY.value // torch.bfloat16.itemsize
 # Empty, one-block, program-boundary and multi-program tensors.
 _LOOKUP_BLOCKS = (0, 1, 2, *(_BLOCKS_PER_PROGRAM + d for d in (-1, 0, 1)), 2 * _BLOCKS_PER_PROGRAM + 3)
@@ -261,6 +279,77 @@ def fused_kernel_mismatches(device: str, *, seed_shift: int = 0) -> list[str]:
             for i, (expected, got) in enumerate(zip(oracle[role], fused[role], strict=True)):
                 if not torch.equal(expected, got):
                     mismatches.append(f"scale={grad_scale is not None} {name}[{i}] ({CASE[i][0]} elements)")
+    return mismatches
+
+
+class CudaLabelledParameter(nn.Parameter):
+    """A CPU parameter ``AdamWBF16.step`` takes for a CUDA one, so it steps through the fused launch."""
+
+    @property
+    def is_cuda(self) -> bool:
+        return True
+
+
+def _step_case_optimizer(optimizer_cls: type[AdamWBF16]) -> tuple[AdamWBF16, list[nn.Parameter]]:
+    generator = torch.Generator().manual_seed(2)
+    params = [
+        CudaLabelledParameter((torch.randn(n, generator=generator) * 0.02).to(dtype)) for n, dtype, _ in STEP_CASE
+    ]
+    groups = [
+        {
+            "params": [p for p, (_, _, g) in zip(params, STEP_CASE, strict=True) if g == group],
+            "param_names": [f"p{i}" for i, (_, _, g) in enumerate(STEP_CASE) if g == group],
+            **options,
+        }
+        for group, options in enumerate(({"weight_decay": 0.1}, {"weight_decay": 0.0, "lr": 3e-3}))
+    ]
+    return optimizer_cls(groups, lr=LR), params
+
+
+def optimizer_step_mismatches(tensors_per_launch: int) -> list[str]:
+    """Step :data:`STEP_CASE` three times through ``AdamWBF16.step`` at ``tensors_per_launch`` and through the
+    per-parameter optimizer, under the interpreter, naming each differing param, moment and step count. Also reports
+    a step whose launch count is not that width's."""
+    (fused, params_f), (oracle, params_o) = (_step_case_optimizer(cls) for cls in (AdamWBF16, PerParameterAdamWBF16))
+    launches = []
+
+    def counted(updates, *args):
+        launches.append(len(updates))
+        return _launch_fused(updates, *args)
+
+    mismatches = []
+    with (
+        mock.patch.object(adamw_bf16, "_tensors_per_launch", lambda device: tensors_per_launch),
+        mock.patch.object(adamw_bf16, "_launch_fused", counted),
+        mock.patch.object(torch.Tensor, "pin_memory", lambda self: self),
+    ):
+        for step in (1, 2, 3):
+            generator = torch.Generator().manual_seed(10 + step)
+            stepped = 0
+            for i, (pf, po) in enumerate(zip(params_f, params_o, strict=True)):
+                absent = i == STEP_CASE_INTERMITTENT and step == 2
+                grad = None if absent else torch.randn(pf.shape, generator=generator).to(pf.dtype)
+                pf.grad, po.grad = grad, None if absent else grad.clone()
+                stepped += pf.dtype == torch.bfloat16 and not absent and pf.numel() > 0
+            if step == 2:
+                fused.defer_grad_scale(torch.tensor(0.3))
+                oracle.defer_grad_scale(torch.tensor(0.3))
+            if step == 3:
+                # Unset, the flag changes no bit; the oracle takes none.
+                fused.skip_next_step_if(torch.tensor(False))
+            del launches[:]
+            fused.step()
+            oracle.step()
+            if step == 3:
+                fused.settle_step(False)
+            if sum(launches) != stepped or (len(launches) == stepped) != (tensors_per_launch == 1):
+                mismatches.append(f"step {step}: launches of {launches} tensors for {stepped} at {tensors_per_launch}")
+            for i, (pf, po) in enumerate(zip(params_f, params_o, strict=True)):
+                state_f, state_o = fused.state[pf], oracle.state[po]
+                pairs = {"param": (pf, po), **{key: (state_f[key], state_o[key]) for key in ("exp_avg", "exp_avg_sq")}}
+                mismatches += [f"step {step} {name}[{i}]" for name, (a, b) in pairs.items() if not torch.equal(a, b)]
+                if state_f["step"] != state_o["step"]:
+                    mismatches.append(f"step {step} count[{i}]")
     return mismatches
 
 
