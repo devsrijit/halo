@@ -17,3 +17,7 @@ print(",".join(name for name in ("clearml", "wandb") if name in sys.modules))
 def test_importing_the_callback_does_not_import_a_logger(logger_module):
     result = subprocess.run([sys.executable, "-c", _PROBE], capture_output=True, text=True, check=True)
     assert logger_module not in result.stdout.strip().split(",")
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
