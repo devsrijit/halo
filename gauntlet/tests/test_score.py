@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from gauntlet.server_url import SERVER_URL_ENV
 from gauntlet.tests.chat_clients import ScriptedClient, reply
 
 openai = pytest.importorskip("openai", reason="the score command uses the OpenAI client of Halo")
@@ -23,16 +24,16 @@ score = pytest.importorskip("gauntlet.score")
     ],
 )
 def test_the_server_url_ends_in_v1(value, expected):
-    assert score.resolve_server_url({score.SERVER_URL_ENV: value}) == expected
+    assert score.resolve_server_url({SERVER_URL_ENV: value}) == expected
 
 
 def test_a_missing_or_wrong_server_url_raises():
-    for environ in ({}, {score.SERVER_URL_ENV: ""}, {score.SERVER_URL_ENV: "  "}):
+    for environ in ({}, {SERVER_URL_ENV: ""}, {SERVER_URL_ENV: "  "}):
         with pytest.raises(ValueError, match="VLLM_SERVER_URL is not set"):
             score.resolve_server_url(environ)
     for value in ("host:8000", "ftp://host:8000", "http://"):
         with pytest.raises(ValueError, match="is no http URL"):
-            score.resolve_server_url({score.SERVER_URL_ENV: value})
+            score.resolve_server_url({SERVER_URL_ENV: value})
 
 
 def test_the_server_host_drops_the_user_and_the_path():
@@ -54,7 +55,7 @@ def test_only_a_400_for_the_context_length_is_a_context_overflow():
 
 
 def test_the_command_fails_before_a_request_when_the_server_url_is_missing(monkeypatch, tmp_path):
-    monkeypatch.delenv(score.SERVER_URL_ENV, raising=False)
+    monkeypatch.delenv(SERVER_URL_ENV, raising=False)
     built = []
     with pytest.raises(ValueError, match="VLLM_SERVER_URL"):
         score.main(["--model", "m", "--out", str(tmp_path / "out.json")], make_client=built.append)
@@ -62,7 +63,7 @@ def test_the_command_fails_before_a_request_when_the_server_url_is_missing(monke
 
 
 def test_the_command_writes_the_summary_and_one_trajectory_line_for_each_episode(monkeypatch, tmp_path, payload_file):
-    monkeypatch.setenv(score.SERVER_URL_ENV, "http://user:pw@host:8000")
+    monkeypatch.setenv(SERVER_URL_ENV, "http://user:pw@host:8000")
     client = ScriptedClient(lambda messages: reply(content="ANSWER: none"))
     urls = []
 

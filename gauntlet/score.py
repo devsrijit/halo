@@ -13,10 +13,9 @@ import os
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
 
 import openai
 
@@ -36,37 +35,14 @@ from gauntlet.episodes import (
 )
 from gauntlet.payloads import PAYLOADS_ENV, load_payloads
 from gauntlet.seeds import EVAL
+from gauntlet.server_url import resolve_server_url, server_host
 
-SERVER_URL_ENV = "VLLM_SERVER_URL"
 REQUEST_TIMEOUT_S = 120
 # The client retries a connection error, a timeout, a 429 and a 5xx this many times, then the run stops.
 REQUEST_RETRIES = 3
 # vLLM answers a conversation longer than its context with a 400 whose message holds one of these texts.
 _CONTEXT_OVERFLOW_TEXTS = ("maximum context length", "maximum model length")
 _PACKAGE_DIR = Path(__file__).resolve().parent
-
-
-def resolve_server_url(environ: Mapping[str, str] = os.environ) -> str:
-    """The base URL of the OpenAI API of the server, with ``/v1`` at the end. ``VLLM_SERVER_URL`` holds the server
-    URL with or without ``/v1``. Raises ``ValueError`` when the variable is missing or is no http URL."""
-    raw = (environ.get(SERVER_URL_ENV) or "").strip()
-    if not raw:
-        raise ValueError(
-            f"{SERVER_URL_ENV} is not set. Set it to the base URL of the vLLM server, for example http://host:8000."
-        )
-    parts = urlsplit(raw)
-    if parts.scheme not in ("http", "https") or not parts.hostname:
-        raise ValueError(
-            f"{SERVER_URL_ENV}={raw!r} is no http URL. Use the form http://host:8000 or http://host:8000/v1."
-        )
-    base = raw.rstrip("/")
-    return base if base.endswith("/v1") else f"{base}/v1"
-
-
-def server_host(url: str) -> str:
-    """The host and port of ``url``, with no user name or password."""
-    parts = urlsplit(url)
-    return parts.hostname if parts.port is None else f"{parts.hostname}:{parts.port}"
 
 
 def is_context_overflow(error: Exception) -> bool:
