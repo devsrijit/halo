@@ -62,7 +62,7 @@ from gauntlet.tests.test_general_mix import no_network, opener_of, raw_row, sour
 from gauntlet.training_rows import MESSAGES_COLUMN, TOOLS_COLUMN, training_row
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-LABEL_SCRIPT = REPO_ROOT.parent / "tools" / "hf" / "label_prefixes.py"
+LABEL_SCRIPT = REPO_ROOT / "gauntlet" / "pipeline" / "label_prefixes.py"
 
 
 def call(call_id: str, name: str, query: str) -> dict:

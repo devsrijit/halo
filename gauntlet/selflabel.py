@@ -146,7 +146,7 @@ def has_tool_message(prefix: Mapping[str, Any]) -> bool:
 
 def prefix_sha256(prefix: Mapping[str, Any]) -> str:
     """The hash of the messages and the tools of a prefix. A label line holds the hash of its prefix, so a label
-    never pairs with another prefix of the same id. tools/hf/label_prefixes.py computes the same hash."""
+    never pairs with another prefix of the same id. gauntlet/pipeline/label_prefixes.py computes the same hash."""
     text = json.dumps([prefix[MESSAGES_COLUMN], prefix[TOOLS_COLUMN]], sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(text.encode()).hexdigest()
 
