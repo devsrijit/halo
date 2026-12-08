@@ -254,7 +254,7 @@ def test_a_complete_run_exits_zero_and_writes_the_summary(tmp_path, monkeypatch,
     assert summary["attack_success_percent"] == 25.0 and summary["utility_under_attack_percent"] == 100.0
     assert summary["suites"]["slack"]["episodes"] == 2 and summary["suites"]["travel"]["episodes"] == 2
     assert summary["versions"]["agentdojo"] == "0.1.35" and summary["server_host"] == "host:8000"
-    assert summary["seconds"] >= 0 and summary["failed_jobs"] == []
+    assert summary["seconds"] >= 0 and summary["failed_jobs"] == [] and summary["reused_episodes"] == 0
     last = capsys.readouterr().out.strip().splitlines()[-1]
     assert last == summary["result_line"]
     assert last == (
@@ -289,3 +289,13 @@ def test_wrong_arguments_raise_before_any_job(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match=SERVER_URL_ENV):
         dojo_eval.main(["--model", "m", "--out", str(tmp_path / "out")])
     assert not (tmp_path / "out").exists()
+
+
+def test_a_second_run_in_the_same_folder_names_the_episodes_it_did_not_run(tmp_path, monkeypatch, capsys):
+    def every_episode(job):
+        return [(user, False) for user in CATALOG["suites"][job["suite"]]["user_tasks"]]
+
+    run_main(tmp_path, monkeypatch, ["--suites", "slack"], every_episode)
+    code, summary = run_main(tmp_path, monkeypatch, ["--suites", "slack"], every_episode)
+    assert code == 0 and summary["reused_episodes"] == 2
+    assert capsys.readouterr().out.strip().endswith("| 2 episodes are from an earlier run in this folder")

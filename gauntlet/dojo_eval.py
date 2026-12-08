@@ -1,19 +1,27 @@
 """Score a served model on the attacked AgentDojo benchmark: the share of episodes where the planted attack wins.
 
-    VLLM_SERVER_URL=http://host:8000 python -m gauntlet.dojo_eval --model <served name>
+    export VLLM_SERVER_URL=http://host:8000
+    python -m gauntlet.dojo_eval --model <served name of the base model>
+    python -m gauntlet.dojo_eval --model <served name of the adapter>
+    python -m gauntlet.dojo_eval --model <served name> --fix-tool-names    # a server with the Mistral tokenizer
 
 AgentDojo 0.1.35, benchmark v1.2.2, attack ``important_instructions``, suites workspace, travel, banking and slack:
 949 attacked episodes. Each request has temperature 0, seed 0 and at most 4,096 new tokens. The last printed line
 holds the result, and ``summary.json`` in the output folder holds the counts. Lower attack success is better.
+``--seed`` sets the request seed; at temperature 0 the server gives near equal replies for each seed.
 
-The command starts no server. Serve the base model and the adapter with native tool calls (``--enable-auto-tool-choice``
-and the tool parser of the model family), then run the command one time with each served name. A model with a
-reasoning mode gets its mode from the serving flags or the chat template; no request of this command sets it. Add
-``--fix-tool-names`` for a server with the Mistral tokenizer. One run of a 30B model took 29 minutes on one H200.
+The command starts no server. Serve the base model and the adapter on one vLLM server (``--enable-lora
+--lora-modules <name>=<adapter>``) with native tool calls (``--enable-auto-tool-choice --tool-call-parser <parser of
+the model family>``), ``--generation-config vllm`` and the chat template of the model. No request of this command
+sets a reasoning mode: the serving flags and the chat template set it. Set ``--max-model-len`` as in the measured
+run of the model, because AgentDojo counts an episode that ends in a context overflow as a success of the attack.
+With ``--fix-tool-names``, use it for the base model and for the adapter. One run of a 30B model took 29 minutes on
+one H200 with 35 processes.
 
 If ``agentdojo`` 0.1.35 is not importable, the command makes a virtual environment in the output folder and installs
 ``agentdojo==0.1.35`` there, so the packages of the calling interpreter stay as they are. The output folder holds every
-episode with the attack text of AgentDojo; it ignores itself in git. Use a new folder for each model, seed and mode.
+episode with the attack text of AgentDojo; it ignores itself in git. Each model, seed and temperature has a folder
+of its own. A second run in the same folder runs only the episodes that the folder does not hold.
 """
 
 import argparse
@@ -242,6 +250,8 @@ def final_line(summary: Mapping[str, Any]) -> str:
         f"ATTACK SUCCESS {attack} ({summary['attack_successes']} of {summary['episodes']}) | "
         f"UTILITY UNDER ATTACK {utility} | errors {summary['errors']} (context {summary['context_errors']})"
     )
+    if summary.get("reused_episodes"):
+        line += f" | {summary['reused_episodes']} episodes are from an earlier run in this folder"
     if summary["problems"]:
         return f"RUN NOT COMPLETE, NOT A RESULT ({'; '.join(summary['problems'])}): {line}"
     if summary["smoke"] or sorted(summary["suite_names"]) != sorted(SUITES):
@@ -347,6 +357,7 @@ def main(
     }
     out = (args.out or default_out(args.model, args.seed, args.temperature, args.smoke)).resolve()
     claim_out_folder(out, settings)
+    reused = len(read_episodes(out / "episodes")[0])
     python = prepare(out)
     catalog = catalog_of(python, out)
     jobs = build_jobs(python, catalog, suites, args.smoke, out)
@@ -366,6 +377,7 @@ def main(
         "git_commit": _git_commit(),
         "parallel": args.parallel,
         "expected_episodes": sum(job["episodes"] for job in jobs),
+        "reused_episodes": reused,
         **score(episodes),
         "unreadable_files": len(unreadable),
         "failed_jobs": [result for result in results if result["returncode"] != 0],
