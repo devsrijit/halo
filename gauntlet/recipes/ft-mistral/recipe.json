@@ -1,0 +1,13 @@
+{
+  "entry": "ft-mistral",
+  "adapter": "m3-final",
+  "run_tag": "sft-mix3-ministral8b-e2b",
+  "seed": 1234,
+  "tool_parser": "mistral",
+  "chat_template_sha256": "5269f29d09163f41b1b9651c9d768271591926c4923cf7541ff7987522a6cc5d",
+  "dataset_repository": "TBD-ORG/TBD-ft-mistral-data",
+  "dataset_file": "mix3-ministral8b/full.reviewed.jsonl",
+  "dataset_rows": 6900,
+  "dataset_sha256": "cc49c6493e349e0170f0a3bc0b3f109dd5b2c63ccdece088a765e2ed52478379",
+  "optimizer_steps": 652
+}

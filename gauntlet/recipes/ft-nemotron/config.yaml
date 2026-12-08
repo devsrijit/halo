@@ -1,0 +1,81 @@
+# LoRA SFT of Nemotron 3.5 Lightning 30B on the reviewed set mix7-nemotron35 (10,710 rows): adapter n7, run tag
+# sft-mix7-nemotron35-e2. One H200, Halo 1.3.0, 1,424 optimizer steps.
+# Source: the source config of the launcher plus save_steps 369. Recorded: save_steps 369, batch 3, 2 epochs and
+# 1,424 steps (trainer_state.json of the adapter); rank 64, alpha 128, the six target names and the base revision
+# (adapter_config.json). Not found: the config that the job read and its resolved copy (neither was read back), and
+# the command line that started the job. The launcher changed save_steps only, so each other key is that of the
+# source config.
+# Launch: python -m gauntlet.train_recipe ft-nemotron --dataset <file or dataset repository> --output-dir <folder>
+# That command sets dataset, output_dir, seed, chat_template and force_chat_template, then runs `halo launch sft` on
+# the resolved copy. The three path values below do not exist, so a launch of this file fails.
+
+# --- Model ---
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+# The experts and the router stay frozen. bias_update would change the router bias, which a PEFT adapter does not hold.
+moe_balancing: none
+# The tokenizer pads with its eos; <unk> is the pad id of the release config.
+pad_token: <unk>
+
+# --- Chat template: chat_template.jinja of this folder, the hub template with the default of enable_thinking set
+# to False. The training rows render with thinking off. ---
+chat_template: /set/by/gauntlet.train_recipe/chat_template.jinja
+force_chat_template: true
+
+# --- Dataset ---
+dataset: /set/by/gauntlet.train_recipe/dataset.jsonl
+conversation_field: messages
+tools_field: tools
+# The empty think block after the marker trains as a part of the completion.
+assistant_message_template: "<|im_start|>assistant\n"
+train_on_last_assistant_only: true
+test_size: 0.02
+
+# --- LoRA: the 6 attention layers and the 23 Mamba layers through PEFT. The 23 MoE layers hold no adapter. ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj
+- out_proj
+
+# --- Training: 3 packed rows of 4,096 tokens a micro step, 2 micro steps an optimizer step ---
+per_device_train_batch_size: 3
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 2
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+max_steps: -1
+num_train_epochs: 2.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05
+seed: 1234
+
+# --- Sequence length and packing ---
+max_length: 4096
+packing: true
+
+# --- Output: a checkpoint each quarter of the run. The launcher computed 369 from the row count and the mean row
+# length of the render check: steps = round(rows x 0.98 x mean tokens x 2 / (3 x 4,096 x 2 x 0.95)), then
+# (steps + 3) // 4. With 10,710 rows and a mean of 1,639.7 tokens that gives 1,474 and 369. ---
+output_dir: /set/by/gauntlet.train_recipe/train
+save_strategy: steps
+save_steps: 369
+save_total_limit: 6
+save_only_model: true
+eval_strategy: "no"
+
+# --- Logging ---
+logging_steps: 10
+logging_first_step: true
+report_to: none
+# Writes the first decoded train rows to <output_dir>/log/train_sample.txt. The file holds row text.
+log_decoded_samples: true
+enable_efficiency_metrics: true
+dataloader_num_workers: 2

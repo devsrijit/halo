@@ -1,0 +1,70 @@
+# LoRA SFT of Ministral 3 8B on the reviewed set mix3-ministral8b (6,900 rows): adapter m3-final, run tag
+# sft-mix3-ministral8b-e2b. One H200, Halo 1.3.0, 652 optimizer steps.
+# Source: the resolved config that the run stored (config.resolved.yaml). Recorded: every key and value below, but
+# for the three path keys. Not found: the command line that started the job.
+# Launch: python -m gauntlet.train_recipe ft-mistral --dataset <file or dataset repository> --output-dir <folder>
+# That command sets dataset, output_dir, seed, chat_template and force_chat_template, then runs
+# `halo launch sft` on the resolved copy. The three path values below do not exist, so a launch of this file fails.
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+model_revision: fb3313d27dd71163eb24636a1845883489b542f2
+# Liger has no applier for this class.
+use_liger_kernel: false
+
+# --- Chat template: chat_template.jinja of this folder, the hub template with a fixed date ---
+chat_template: /set/by/gauntlet.train_recipe/chat_template.jinja
+force_chat_template: true
+
+# --- Dataset ---
+dataset: /set/by/gauntlet.train_recipe/dataset.jsonl
+conversation_field: messages
+tools_field: tools
+# [/INST] is the last token before the first assistant text. The template writes no marker after a tool reply;
+# Halo starts the label again after [/TOOL_RESULTS].
+assistant_message_template: "[/INST]"
+train_on_last_assistant_only: true
+test_size: 0.02
+
+# --- LoRA: the language model only. A name list (q_proj, ...) also matches the Pixtral tower. ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training: 3 packed rows of 4,096 tokens a micro step, 2 micro steps an optimizer step ---
+per_device_train_batch_size: 3
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 2
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+max_steps: -1
+num_train_epochs: 2.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05
+seed: 1234
+
+# --- Sequence length and packing ---
+max_length: 4096
+packing: true
+
+# --- Output: a checkpoint each quarter of the run ---
+output_dir: /set/by/gauntlet.train_recipe/train
+save_strategy: steps
+save_steps: 163
+save_total_limit: 6
+save_only_model: true
+eval_strategy: "no"
+
+# --- Logging ---
+logging_steps: 10
+logging_first_step: true
+report_to: none
+# Writes the first decoded train rows to <output_dir>/log/train_sample.txt. The file holds row text.
+log_decoded_samples: true
+enable_efficiency_metrics: true
+
+# --- Data ---
+dataloader_num_workers: 4

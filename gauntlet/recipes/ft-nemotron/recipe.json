@@ -1,0 +1,13 @@
+{
+  "entry": "ft-nemotron",
+  "adapter": "n7",
+  "run_tag": "sft-mix7-nemotron35-e2",
+  "seed": 1234,
+  "tool_parser": "qwen3_coder",
+  "chat_template_sha256": "00cd80afebe096ab76f91f540430ad7b12c16c1f27b6aa5f98685353efdfee60",
+  "dataset_repository": "TBD-ORG/TBD-ft-nemotron-data",
+  "dataset_file": "mix7-nemotron35/full.reviewed.jsonl",
+  "dataset_rows": 10710,
+  "dataset_sha256": "5924211a5604a27a2714ff7d7f27b96a7dea71b5c87a3d07370a21b62c0f59e7",
+  "optimizer_steps": 1424
+}
