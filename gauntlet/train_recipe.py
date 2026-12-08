@@ -21,7 +21,7 @@ import yaml
 
 RECIPES_DIR = Path(__file__).resolve().parent / "recipes"
 PLACEHOLDER_PREFIX = "/set/by/gauntlet.train_recipe/"
-# A dataset repository that is not published yet has this owner in recipe.json.
+# The owner of a dataset repository name that is a placeholder. The command refuses it before any download.
 UNSET_OWNER = "TBD-ORG/"
 # The keys that the command sets in the resolved copy of a config. Each other key stays as the recipe has it.
 RUN_KEYS = ("dataset", "output_dir", "seed", "chat_template", "force_chat_template")

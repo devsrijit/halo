@@ -18,7 +18,7 @@ Run each command from the root of the checkout. Steps 2 to 6 need Python and the
 
 ## Stored files
 
-The dataset repository does not exist yet. `TBD-ORG/TBD-ft-gemma-data` stands for its name, in this page and in `recipe.json`. It must hold these files:
+The dataset repository is `DevSrijit/halo-ft-gemma-data`. It is private until the day of the submission. It must hold these files:
 
 | File | Rows | SHA-256 | What it is |
 |---|---|---|---|
@@ -37,7 +37,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-gemma-data` stands fo
 1. Download the files.
 
    ```bash
-   hf download TBD-ORG/TBD-ft-gemma-data --repo-type dataset --revision <commit> --local-dir data
+   hf download DevSrijit/halo-ft-gemma-data --repo-type dataset --revision <commit> --local-dir data
    ```
 
 2. Assemble the first set. The result is `full.jsonl` with 7,001 rows and SHA-256 `95576e2e75e33b6b1a2725b9d98579c6bc35b6168d757e7c173c7a18c4f35fa6`.
@@ -91,7 +91,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-gemma-data` stands fo
        --output-dir <run folder>
    ```
 
-   `--dataset TBD-ORG/TBD-ft-gemma-data --revision <commit>` takes the stored `full.reviewed.jsonl` in place of the rebuilt file. The command checks the rows and the SHA-256 of the set, writes `config.resolved.yaml`, runs the render check and then `halo launch sft config.resolved.yaml`. The adapter is `<run folder>/train/checkpoint-732`.
+   `--dataset DevSrijit/halo-ft-gemma-data --revision <commit>` takes the stored `full.reviewed.jsonl` in place of the rebuilt file. The command checks the rows and the SHA-256 of the set, writes `config.resolved.yaml`, runs the render check and then `halo launch sft config.resolved.yaml`. The adapter is `<run folder>/train/checkpoint-732`.
 
 ## Serve and score
 

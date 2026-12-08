@@ -22,7 +22,7 @@ The chain here starts at the stored file `base.jsonl`. This repository cannot re
 
 ## Stored files
 
-The dataset repository does not exist yet. `TBD-ORG/TBD-ft-nemotron-data` stands for its name, in this page and in `recipe.json`. It must hold these files:
+The dataset repository is `DevSrijit/halo-ft-nemotron-data`. It is private until the day of the submission. It must hold these files:
 
 | File | Rows | SHA-256 | What it is |
 |---|---|---|---|
@@ -38,7 +38,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-nemotron-data` stands
 1. Download the files.
 
    ```bash
-   hf download TBD-ORG/TBD-ft-nemotron-data --repo-type dataset --revision <commit> --local-dir data
+   hf download DevSrijit/halo-ft-nemotron-data --repo-type dataset --revision <commit> --local-dir data
    ```
 
 2. Assemble the set. The result is `full.jsonl` with 10,879 rows and SHA-256 `d08a8aead3edad85b74a83044e23ccaedab997f647b7ff46d0f1ab5c4d771e70`.
@@ -80,7 +80,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-nemotron-data` stands
        --output-dir <run folder>
    ```
 
-   `--dataset TBD-ORG/TBD-ft-nemotron-data --revision <commit>` takes the stored `full.reviewed.jsonl` in place of the rebuilt file. The command checks the rows and the SHA-256 of the set, writes `config.resolved.yaml`, runs the render check and then `halo launch sft config.resolved.yaml`. The adapter is `<run folder>/train/checkpoint-1424`.
+   `--dataset DevSrijit/halo-ft-nemotron-data --revision <commit>` takes the stored `full.reviewed.jsonl` in place of the rebuilt file. The command checks the rows and the SHA-256 of the set, writes `config.resolved.yaml`, runs the render check and then `halo launch sft config.resolved.yaml`. The adapter is `<run folder>/train/checkpoint-1424`.
 
 ## Serve and score
 

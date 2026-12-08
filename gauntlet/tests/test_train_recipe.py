@@ -123,9 +123,9 @@ def test_the_set_check_names_the_rows_and_the_hash(tmp_path):
 
 def test_a_placeholder_repository_is_refused_before_any_download(tmp_path):
     recipe = load_recipe("ft-nemotron")
-    assert recipe["dataset_repository"].startswith(train_recipe.UNSET_OWNER)
+    assert not recipe["dataset_repository"].startswith(train_recipe.UNSET_OWNER)
     with pytest.raises(ValueError, match="placeholder"):
-        fetch_dataset(recipe["dataset_repository"], recipe["dataset_file"], "main", tmp_path)
+        fetch_dataset(train_recipe.UNSET_OWNER + "name", recipe["dataset_file"], "main", tmp_path)
 
 
 def test_the_adapter_is_the_last_checkpoint_that_holds_one(tmp_path):

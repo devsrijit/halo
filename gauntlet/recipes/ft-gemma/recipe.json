@@ -5,7 +5,7 @@
   "seed": 1234,
   "tool_parser": "gemma4",
   "chat_template_sha256": "de6c287eca2c0eaf1bcf64672bb6c5b4824c00f506589e74f89214aa95f94de9",
-  "dataset_repository": "TBD-ORG/TBD-ft-gemma-data",
+  "dataset_repository": "DevSrijit/halo-ft-gemma-data",
   "dataset_file": "mix4b-gemma12b/full.reviewed.jsonl",
   "dataset_rows": 8942,
   "dataset_sha256": "1d36342a66eab24a067ed5914c771cc805d77d94e112e9c1662e0b2b1ae56296",

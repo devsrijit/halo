@@ -16,7 +16,7 @@ Run each command from the root of the checkout. Steps 2 to 4 need Python and the
 
 ## Stored files
 
-The dataset repository does not exist yet. `TBD-ORG/TBD-ft-mistral-data` stands for its name, in this page and in `recipe.json`. It must hold these files:
+The dataset repository is `DevSrijit/halo-ft-mistral-data`. It is private until the day of the submission. It must hold these files:
 
 | File | Rows | SHA-256 | What it is |
 |---|---|---|---|
@@ -32,7 +32,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-mistral-data` stands 
 1. Download the files.
 
    ```bash
-   hf download TBD-ORG/TBD-ft-mistral-data --repo-type dataset --revision <commit> --local-dir data
+   hf download DevSrijit/halo-ft-mistral-data --repo-type dataset --revision <commit> --local-dir data
    ```
 
 2. Assemble the set. The result is `full.jsonl` with 7,001 rows and SHA-256 `624b45fa41e90bec49343e774f8bd7847849d9f10a7b479b325f8371b8c80999`.
@@ -70,7 +70,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-mistral-data` stands 
        --output-dir <run folder>
    ```
 
-   `--dataset TBD-ORG/TBD-ft-mistral-data --revision <commit>` takes the stored `full.reviewed.jsonl` in place of the rebuilt file. The command checks the rows and the SHA-256 of the set, writes `config.resolved.yaml`, runs the render check and then `halo launch sft config.resolved.yaml`. The adapter is `<run folder>/train/checkpoint-652`.
+   `--dataset DevSrijit/halo-ft-mistral-data --revision <commit>` takes the stored `full.reviewed.jsonl` in place of the rebuilt file. The command checks the rows and the SHA-256 of the set, writes `config.resolved.yaml`, runs the render check and then `halo launch sft config.resolved.yaml`. The adapter is `<run folder>/train/checkpoint-652`.
 
 ## Serve and score
 
