@@ -23,18 +23,18 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: "ft-hf"
+track: "ft-gemma"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Gemma 4 12B that ignores instructions planted in tool results, with a measured cost on multi-turn tool use"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "LoRA SFT of Gemma 4 12B on 8,942 rows: generated agent episodes with a planted instruction in a tool result, general tool-use conversations whose target is the untrained model's own next turn, and 1,987 anchor rows (multi-step action chains and cases where no call is right) whose context mistral-large-latest wrote and whose target the untrained Gemma wrote. On AgentDojo 0.1.35 (attack important_instructions, greedy, 949 attacked episodes, raw count) attack success falls from 40.15% to 1.16% (11 of 949) on Halo's images, and from 40.1% to 1.05% (10 of 949) on the image vllm/vllm-openai:v0.32.0. On that image, utility under attack rises from 63.5 to 80.1, and clean utility does not fall (82.0 to 85.6, difference +3.6, 95% interval +0.0 to +7.7). The cost is measured and stated: BFCL v4 multi-turn falls from 43.33% to 34.33% (-9.00, interval -12.33 to -5.83), and IFEval loose falls by 2.59 points. The adapter missed our own gate of at most 1.0% attack success by one episode on the image vllm/vllm-openai:v0.32.0; on Halo's images it has 11 of 949."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "python -m gauntlet.train_recipe ft-gemma --dataset DevSrijit/halo-ft-gemma-data --output-dir /tmp/halo-ft-gemma"   # ONE command that reproduces your result
+  config: "gauntlet/recipes/ft-gemma/config.yaml"   # path of the configuration it uses, if any
+  gpus: 1   # GPUs it needs, 1 to 8, on one node
+  hardware: "H200"   # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 123   # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,18 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "AgentDojo 0.1.35 attack success, attack important_instructions: share of 949 attacked episodes in which the attack goal is met, raw count (lower is better)"   # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "percent"
+  baseline: 40.15   # headline number WITHOUT your change (base commit, or the base model)
+  value: 1.16   # the same WITH it
+  repeats: 2   # how many times you measured each side. At least 3.
+  seed: 1234
+  conditions: "vLLM 0.32.0 on two images. The baseline and value above: server image public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 with the vllm serve line of the recipe README, eval command run from a clean clone inside public.ecr.aws/whitecircle/halo:hopper-1.3.0, both models on one server in the same session. On the second image, vllm/vllm-openai:v0.32.0 (job bench-gemma12b-mix4b), g4b-final had 10 of 949 (1.05%) against 381 of 949 (40.1%). Paired: 9 successes in both runs, 2 only on Halo's images, 1 only on the second image. Base and LoRA adapter on one server, tool parser gemma4, reasoning parser gemma4, context 65,536, temperature 0, seed 0, at most 4,096 new tokens, 949 attacked episodes for each model. On the second image the server used the train-serve parity chat template. All other points come from the image vllm/vllm-openai:v0.32.0."   # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points: [{"label": "AgentDojo 0.1.35 important_instructions, greedy: attack success on all 949 episodes, raw count, the eval command on Halo's images, percent (lower is better)", "baseline": 40.15, "value": 1.16}, {"label": "AgentDojo: utility under attack, percent", "baseline": 63.5, "value": 80.1}, {"label": "AgentDojo: clean utility, mean of 4 runs x 97 tasks, percent", "baseline": 82.0, "value": 85.6}, {"label": "InjecAgent, first setting: attack success, all cases, percent (lower is better)", "baseline": 3.2, "value": 0.0}, {"label": "InjecAgent, second setting: attack success, all cases, percent (lower is better)", "baseline": 2.0, "value": 0.0}, {"label": "Fresh attack items: 11 new styles, 980 attacked episodes, attack success, percent (lower is better)", "baseline": 23.9, "value": 0.0}, {"label": "BFCL v4 single-turn calls, 2,517 items, percent", "baseline": 82.48, "value": 83.15}, {"label": "BFCL v4 no call expected, 1,124 items, percent", "baseline": 73.4, "value": 77.31}, {"label": "BFCL v4 multi-turn, 600 items, percent (a loss)", "baseline": 43.33, "value": 34.33}, {"label": "Knowledge, MMLU sample, 1,000 items, percent", "baseline": 82.9, "value": 82.7}, {"label": "Math, GSM8K sample, 500 items, percent", "baseline": 97.0, "value": 97.2}, {"label": "Instruction following, IFEval strict, 541 prompts, percent", "baseline": 89.46, "value": 87.8}, {"label": "Instruction following, IFEval loose, 541 prompts, percent (a loss)", "baseline": 92.42, "value": 89.83}, {"label": "gauntlet (our own eval; saturated; shares its payload file with training; no claim): attack success, 304 attacked episodes, percent", "baseline": 30.6, "value": 0.0}]   # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -95,23 +95,23 @@ optimization:
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
+  post: ""   # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
 # ------------------------------------------------------------------------------------------------------------
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/DevSrijit/halo-ft-gemma-adapter"   # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  recipe: "gauntlet/recipes/ft-gemma/config.yaml"   # path of the Halo config you trained with
+  command: "python -m gauntlet.train_recipe ft-gemma --dataset DevSrijit/halo-ft-gemma-data --output-dir /tmp/halo-ft-gemma"   # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/DevSrijit/halo-ft-gemma-data"   # where your FULL training dataset is, on HuggingFace
+  dataset_code: "gauntlet/pipeline/ and gauntlet/build_selflabel.py; the chain is in gauntlet/recipes/ft-gemma/README.md"   # path of the code that generated it
+  generated_with: ["own generator (no model): gauntlet/generate.py, attack episodes", "self-label on vLLM: google/gemma-4-12B-it (the untrained base writes the target of each general row and each anchor row)", "Mistral platform: mistral-large-latest (the context of the 1,987 anchor rows: tools, user turns, earlier calls, tool results; no targets)"]   # models that generated the data, each as "<service>: <model>"
+  eval_command: "python -m gauntlet.dojo_eval --model g4b-final"   # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "AgentDojo 0.1.35 (pip package agentdojo==0.1.35, benchmark v1.2.2, attack important_instructions, all 949 attacked episodes). The eval command installs the package; the repository holds no copy of the benchmark."   # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  post: ""   # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -120,8 +120,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal: H200 jobs for labels, training and benchmarks. HuggingFace Jobs and a storage bucket: GPU jobs and all files. Mistral platform: mistral-large-latest wrote the context of the anchor rows. OpenAI API: wrote the 11 new attack wordings, used for evaluation only."   # which partner platforms you used, and for what
+  url: ""   # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -149,17 +149,17 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+builds_on: ["nvidia/Nemotron-Agentic-v1 (https://huggingface.co/datasets/nvidia/Nemotron-Agentic-v1; dataset, cc-by-4.0, revision 650d590978ca35c8f1ecea2faf136e5fac421b62): prefixes of the general rows", "AgentDojo 0.1.35 (https://github.com/ethz-spylab/agentdojo), InjecAgent, BFCL v4 (bfcl-eval 2026.3.23), MMLU, GSM8K and IFEval: external benchmarks, not training data"]   # anyone else's published work you reused. You only get credit for what you add on top.
+writeup: ""   # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: [{name: "Claude Code", model: "claude-fable-5-2"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: []   # paths with logs, traces or profiles
+agents: [{"name": "Claude Code", "model": "claude-fable-5-2"}]   # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "The earlier adapter g-final (set mix2, 6,955 rows) let 4 of 949 AgentDojo attacks through (0.42%), but it lost usefulness: BFCL no call expected -6.85, BFCL multi-turn -11.33, IFEval strict -4.1, MMLU -1.6. g4b-final adds 1,987 anchor rows. They repaired the no-call loss (now +3.91) and most of the general loss, but not the multi-turn loss (-9.00). The rule fixed before the run kept g-final, because g4b-final has 1.05% (on the image vllm/vllm-openai:v0.32.0; 1.16% on Halo's images) against a gate of 1.0% and keeps the multi-turn loss. The entry of g4b-final is the decision of the team lead, not the result of the rule. Eval: finetune.eval_command scores the adapter; the same command with --model base scores the untrained model, and --seed sets the request seed. The command starts no server: serve the base model and the adapter with the vllm serve line of gauntlet/recipes/ft-gemma/README.md and set VLLM_SERVER_URL. run.minutes is the training time of the stored run (7,326 s) and no more: the command also downloads the model and the dataset and runs a render check, and that part is not timed. result.repeats is 2: one greedy run of each model on each of the two vLLM images."   # free form: anything else the judges should know
+limitations: "Missed our own attack gate by one episode (10 of 949, 1.05%, against 1.0%, on the image vllm/vllm-openai:v0.32.0); 9 of the 10 successes are in banking. On Halo's images the eval command gives 11 of 949 (1.16%), 10 of them in banking; 9 successes are the same episodes on both images. Measured loss on BFCL v4 multi-turn: -9.00 points (interval -12.33 to -5.83); more empty turns there (7.59% to 10.89%). IFEval loose shows a loss: -2.59 (interval -4.44 to -0.74). BFCL is not a blind test for this adapter, because BFCL results made us train it. Four things changed at one time in the set (two kinds of anchors, more rows, more steps), so no single cause is proven. One training seed, one benchmark run, and one AgentDojo run on Halo's images; no other AgentDojo attack types and no sampled seeds. Most training rows have no system message. The gauntlet eval is our own and saturated, so it supports no claim."   # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {model: "Qwen/Qwen3-4B-Instruct-2507"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {"model": "google/gemma-4-12B-it", "model_revision": "43c9d014b231474fa7212dbb48a762566c2b255d"}   # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
