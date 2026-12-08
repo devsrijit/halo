@@ -110,7 +110,7 @@ This is a record. The scripts are in `gauntlet/pipeline/`, and their inputs are 
 
 | Step | Script | Result | Why you cannot rerun it |
 |---|---|---|---|
-| System messages for 7,995 public prefixes | `gen_fitting_system_messages` with `mistral-medium-latest`, key in `MISTRAL_API_KEY` | `mix7/system_by_prefix.jsonl`, SHA-256 `fb41f695...05c1a` | A paid API wrote the text |
+| System messages for 7,995 public prefixes | `gen_fitting_system_messages` with `--model mistral-medium-latest`, key in `MISTRAL_API_KEY`, `MISTRAL_REASONING` for the thinking setting | `mix7/system_by_prefix.jsonl`, SHA-256 `fb41f695...05c1a` | A paid API wrote the text |
 | Merge | `assemble_mix7 prefixes` | `mix7/prefixes.mix5.jsonl`, 7,991 rows, `7cfa6f9a...b22af` | The file of prefixes with no system message has no recorded origin |
 | Labels, thinking off | `label_prefixes` on a GPU server | `mix7-nemotron35/labels.mix5.jsonl`, `b122936b...de229` | A second GPU run gives other text |
 | Assembly | `gauntlet.build_selflabel`, with the arguments of ft-mistral step 2 | 7,001 rows | It needs the two files above |

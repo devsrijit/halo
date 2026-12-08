@@ -77,7 +77,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-gemma-data` stands fo
 
 ## Train
 
-6. Check the set and the render without a GPU. This step downloads the tokenizer files only. The base model is gated, so accept its terms and set `HF_TOKEN` first.
+6. Check the set and the render without a GPU. This step downloads the tokenizer files only.
 
    ```bash
    python -m gauntlet.train_recipe ft-gemma --dataset build/mix4b-gemma12b/full.reviewed.jsonl \
@@ -133,7 +133,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-gemma-data` stands fo
     python -m gauntlet.pipeline.label_prefixes new/mix4b/prefixes.jsonl new/mix4b-labels.jsonl --model base --concurrency 96
     ```
 
-    Then go on at step 2 with the new files, and leave out the two drop lists.
+    Then go on at step 2 with the new files. Leave out steps 3 and 5: the two drop lists fit the stored sets only. In step 4, `--base` is then `build/mix2-gemma12b/full.jsonl`. Train on `build/mix4b-gemma12b/full.jsonl`.
 
 ## Recorded and reconstructed
 

@@ -105,10 +105,10 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-mistral-data` stands 
    python -m gauntlet.pipeline.gen_fitting_system_messages new/mix2/prefixes.jsonl new/system_by_prefix.jsonl
    python -m gauntlet.pipeline.assemble_mix7 prefixes new/mix2/prefixes.jsonl new/system_by_prefix.jsonl new/mix3/prefixes.jsonl
    export VLLM_SERVER_URL=http://127.0.0.1:8000    # the server of step 6 without the four LoRA flags
-   python -m gauntlet.pipeline.label_prefixes new/mix3/prefixes.jsonl new/labels.jsonl --model base --concurrency 96
+   python -m gauntlet.pipeline.label_prefixes new/mix3/prefixes.jsonl new/labels.jsonl --model base
    ```
 
-   Then go on at step 2 with the new files.
+   Then go on at step 2 with the new files. Leave out step 3: its line numbers fit the stored set only. Train on `full.jsonl`.
 
 ## Recorded and reconstructed
 
@@ -120,7 +120,7 @@ The dataset repository does not exist yet. `TBD-ORG/TBD-ft-mistral-data` stands 
 | Step 3 | Reconstructed. The review stored the list of line numbers and the hashes of the result; no script that applied the list was kept. |
 | Step 5 | Reconstructed. The job ran `halo launch sft` on a resolved config behind a wrapper that set `dataset`, `output_dir`, `seed`, `chat_template` and `force_chat_template`. This command sets the same five keys. The command line that started the job was not found. |
 | Step 6 | The parser, the four extra flags and the template are recorded in the entry pack (`MODEL-CARD.md` and `EVIDENCE.md` of `ft-mistral`). The other flags are those of the serving script of the jobs. The context of 16,384 tokens comes from the work log; the job log does not show it. |
-| Step 8 | Reconstructed from the docstrings and the manifests. The line that merged the system messages into the prefixes was not found; `assemble_mix7 prefixes` does such a merge, and nobody checked that it gives the stored `mix3/prefixes.jsonl`. The label server had the flags of step 6; its context length is not recorded. |
+| Step 8 | Reconstructed from the docstrings and the manifests. The line that merged the system messages into the prefixes was not found; `assemble_mix7 prefixes` does such a merge, and nobody checked that it gives the stored `mix3/prefixes.jsonl`. The label server had the flags of step 6; its context length and its `--concurrency` value are not recorded. |
 
 ## What you cannot rerun
 
