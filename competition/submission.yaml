@@ -95,7 +95,7 @@ optimization:
   dataset: "HuggingFaceFW/fineweb-edu"
   subset: "sample/10BT, file 000_00000.parquet at revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9, first 100,000 rows (the kit's pinned sample)"
   dataset_reason: ""
-  post: ""   # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
+  post: "https://x.com/devsrijit/status/2132153456786088209"   # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
 # ------------------------------------------------------------------------------------------------------------
