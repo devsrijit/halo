@@ -6,9 +6,12 @@
 - Model: Qwen/Qwen3-4B-Instruct-2507
 - Category (optimization tracks): data-processing
 - Reference row (optimization tracks): qwen3-4b-data-processing-cpu16
-- Best-use tracks: modal
+- Best-use tracks: modal, lovable
 - Team lead: @devsrijit
 - Branch of the public fork that holds the final code: opt-hf
+- Writeup, on Lovable: https://the-record.lovable.app/opt-hf (site code: https://github.com/devsrijit/the-record)
+- Agent session logs (trajectories): https://huggingface.co/datasets/DevSrijit/halo-trajectories
+- Result files behind the numbers: `competition/artifacts/` (its README maps each number to a file)
 
 ## What changed and why
 

@@ -1,0 +1,224 @@
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.03 (build 286725635)
+PyTorch Version 2.11.0a0+a6c236b
+Container image Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+NOTE: CUDA Forward Compatibility mode ENABLED.
+  Using CUDA 13.2 driver version 595.45.04 with kernel driver version 580.196.07.
+  See https://docs.nvidia.com/deploy/cuda-compatibility/ for details.
+
+NOTE: Mellanox network driver detected, but NVIDIA peer memory driver not
+      detected.  Multi-node communication performance may be reduced.
+
+qwen3-4b-sft-1gpu: base db5cca3f2f52, head 94bbab203485
+point                    base tokens/s/GPU   head tokens/s/GPU  speedup  base GiB  head GiB  checks
+seq 1k, batch 1                    6,979.5             8,157.1    1.169      31.5      31.5  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok
+seq 1k, batch 16                  20,997.6            21,245.2    1.012      97.0      97.0  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok
+seq 2k, batch 1                   13,174.5            14,701.7    1.116      31.8      31.8  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok
+seq 2k, batch 12                  20,523.7            20,620.4    1.000     134.2     134.2  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok (within noise)
+seq 4k, batch 1                   16,565.1            17,167.6    1.036      41.1      41.1  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok
+seq 4k, batch 6                   19,149.0            19,278.3    1.000     134.2     134.2  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok (within noise)
+seq 8k, batch 1                   15,981.5            16,269.2    1.018      59.8      59.8  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok
+seq 8k, batch 3                   16,881.9            16,973.9    1.000     134.2     134.2  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok (within noise)
+seq 16k, batch 1                  13,538.0            13,603.6    1.000      97.0      97.0  finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok (within noise)
+seq 32k, batch 1                         -                   -        -         -         -  does not fit on base and head
+gain (geometric mean over 9 of 10 points): 1.037 (+3.7%, 5 points outside noise)
+
+result:
+  metric: tokens per second per GPU, geometric mean over the reference row's points
+  unit: tokens/s/GPU
+  repeats: 3
+  seed: 42
+  baseline: 15298.8
+  value: 15871.7
+  conditions: 'reference row qwen3-4b-sft-1gpu (scripts/benchmarks/reference/rows.yaml), 100 steps, one discarded warm-up
+    launch per side, 3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 1.0374 (+3.74%):
+    the geometric mean of the speedups of the 9 points both sides fit, a point within noise counted as 1.0 (seq 2k, largest
+    batch that fits (12); seq 4k, largest batch that fits (6); seq 8k, largest batch that fits (3); seq 16k, batch 1; seq
+    16k, largest batch that fits (1)). Not measured: seq 32k, batch 1 does not fit on the base and head; seq 32k, largest
+    batch that fits (1) does not fit on the base and head. Checks passed on every repeat: finite_loss, batch_digests, order,
+    data, step1_loss, loss_band, loss_mean. Peak allocated GiB, base/head: seq 1k, batch 1 31.5/31.5; seq 1k, largest batch
+    that fits (16) 97.0/97.0; seq 2k, batch 1 31.8/31.8; seq 2k, largest batch that fits (12) 134.2/134.2; seq 4k, batch 1
+    41.1/41.1; seq 4k, largest batch that fits (6) 134.2/134.2; seq 8k, batch 1 59.8/59.8; seq 8k, largest batch that fits
+    (3) 134.2/134.2; seq 16k, batch 1 97.0/97.0; seq 16k, largest batch that fits (1) 97.0/97.0; seq 32k, batch 1 -/-; seq
+    32k, largest batch that fits (1) -/-. Median seconds from launch to the end of step 1, base/head: seq 1k, batch 1 24.7/20.7;
+    seq 1k, largest batch that fits (16) 25.3/21.2; seq 2k, batch 1 24.8/20.7; seq 2k, largest batch that fits (12) 25.6/21.6;
+    seq 4k, batch 1 24.8/20.7; seq 4k, largest batch that fits (6) 25.9/21.7; seq 8k, batch 1 24.4/20.8; seq 8k, largest batch
+    that fits (3) 24.8/21.1; seq 16k, batch 1 24.7/20.7; seq 16k, largest batch that fits (1) 24.7/20.7; seq 32k, batch 1
+    -/-; seq 32k, largest batch that fits (1) -/-. Median seconds from launch to the start of the measured window, base/head:
+    seq 1k, batch 1 25.4/21.2; seq 1k, largest batch that fits (16) 28.5/24.3; seq 2k, batch 1 25.4/21.2; seq 2k, largest
+    batch that fits (12) 30.4/26.3; seq 4k, batch 1 25.9/21.7; seq 4k, largest batch that fits (6) 31.0/26.7; seq 8k, batch
+    1 26.4/22.8; seq 8k, largest batch that fits (3) 30.6/26.9; seq 16k, batch 1 29.5/25.5; seq 16k, largest batch that fits
+    (1) 29.5/25.5; seq 32k, batch 1 -/-; seq 32k, largest batch that fits (1) -/-. Step-1 gradient norm, the base''s median
+    and range and the head''s median, printed and not judged: seq 1k, batch 1 49.8 (49.8 to 49.8)/49.8; seq 1k, largest batch
+    that fits (16) 29.0 (29.0 to 29.0)/29.0; seq 2k, batch 1 40.2 (40.2 to 40.5)/40.2; seq 2k, largest batch that fits (12)
+    23.5 (23.5 to 23.5)/23.5; seq 4k, batch 1 25.5 (25.5 to 25.5)/25.5; seq 4k, largest batch that fits (6) 22.8 (22.8 to
+    22.8)/22.8; seq 8k, batch 1 19.2 (19.2 to 19.2)/19.2; seq 8k, largest batch that fits (3) 19.2 (19.2 to 19.2)/19.2; seq
+    16k, batch 1 18.6 (18.6 to 18.6)/18.6; seq 16k, largest batch that fits (1) 18.6 (18.6 to 18.6)/18.6; seq 32k, batch 1
+    - (- to -)/-; seq 32k, largest batch that fits (1) - (- to -)/-. The update record, printed and not judged: the fewest
+    parameters an optimizer step ran over while they held a gradient, base/head, and whether every repeat''s optimizer steps
+    matched the first base repeat''s: seq 1k, batch 1 398/398, as the first base repeat; seq 1k, largest batch that fits (16)
+    398/398, as the first base repeat; seq 2k, batch 1 398/398, as the first base repeat; seq 2k, largest batch that fits
+    (12) 398/398, as the first base repeat; seq 4k, batch 1 398/398, as the first base repeat; seq 4k, largest batch that
+    fits (6) 398/398, as the first base repeat; seq 8k, batch 1 398/398, as the first base repeat; seq 8k, largest batch that
+    fits (3) 398/398, as the first base repeat; seq 16k, batch 1 398/398, as the first base repeat; seq 16k, largest batch
+    that fits (1) 398/398, as the first base repeat.'
+  points:
+  - label: seq 1k, batch 1
+    baseline: 6979.5
+    value: 8157.1
+  - label: seq 1k, largest batch that fits (16)
+    baseline: 20997.6
+    value: 21245.2
+  - label: seq 2k, batch 1
+    baseline: 13174.5
+    value: 14701.7
+  - label: seq 2k, largest batch that fits (12)
+    baseline: 20523.7
+    value: 20620.4
+  - label: seq 4k, batch 1
+    baseline: 16565.1
+    value: 17167.6
+  - label: seq 4k, largest batch that fits (6)
+    baseline: 19149.0
+    value: 19278.3
+  - label: seq 8k, batch 1
+    baseline: 15981.5
+    value: 16269.2
+  - label: seq 8k, largest batch that fits (3)
+    baseline: 16881.9
+    value: 16973.9
+  - label: seq 16k, batch 1
+    baseline: 13538.0
+    value: 13603.6
+  - label: seq 16k, largest batch that fits (1)
+    baseline: 13538.0
+    value: 13603.6
+
+{
+  "ok": true,
+  "command": "shell",
+  "version": "1.3.0",
+  "data": {
+    "mode": "docker",
+    "returncode": 0,
+    "plan": {
+      "mode": "docker",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--label",
+        "ai.whitecircle.whitehalo=1",
+        "--label",
+        "ai.whitecircle.whitehalo.shell=1",
+        "--gpus",
+        "all",
+        "--ipc=host",
+        "--shm-size=128g",
+        "--ulimit",
+        "memlock=-1",
+        "--ulimit",
+        "stack=67108864",
+        "--network",
+        "host",
+        "--cap-add=SYS_PTRACE",
+        "-e",
+        "PYTHONPATH=/workspace",
+        "-e",
+        "CUDA_DEVICE_MAX_CONNECTIONS=1",
+        "-e",
+        "HF_HOME=[REDACTED]/work/scratch/hf",
+        "-e",
+        "HF_DATASETS_CACHE=[REDACTED]/work/scratch/hf/datasets",
+        "-e",
+        "TMPDIR=[REDACTED]/work/scratch/tmp",
+        "-e",
+        "HALO_DATA_ROOT=[REDACTED]/work/scratch",
+        "-v",
+        "[REDACTED]/work/scratch/halo-head:/workspace",
+        "-v",
+        "[REDACTED]/work/scratch:[REDACTED]/work/scratch",
+        "-w",
+        "/workspace",
+        "halo:hopper-1.3.0",
+        "bash",
+        "-lc",
+        "python scripts/benchmarks/reference/compare.py report [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-1gpu"
+      ],
+      "image": {
+        "registry": "",
+        "repository": "halo",
+        "tag": "hopper-1.3.0",
+        "role": "trainer"
+      },
+      "working_dir": "/workspace",
+      "mounts": [
+        {
+          "host_path": "[REDACTED]/work/scratch/halo-head",
+          "container_path": "/workspace",
+          "read_only": false
+        },
+        {
+          "host_path": "[REDACTED]/work/scratch",
+          "container_path": "[REDACTED]/work/scratch",
+          "read_only": false
+        }
+      ],
+      "env": [
+        {
+          "name": "PYTHONPATH",
+          "value": "/workspace"
+        },
+        {
+          "name": "CUDA_DEVICE_MAX_CONNECTIONS",
+          "value": "1"
+        },
+        {
+          "name": "HF_HOME",
+          "value": "[REDACTED]/work/scratch/hf"
+        },
+        {
+          "name": "HF_DATASETS_CACHE",
+          "value": "[REDACTED]/work/scratch/hf/datasets"
+        },
+        {
+          "name": "TMPDIR",
+          "value": "[REDACTED]/work/scratch/tmp"
+        },
+        {
+          "name": "HALO_DATA_ROOT",
+          "value": "[REDACTED]/work/scratch"
+        }
+      ],
+      "staged_config_path": null,
+      "warnings": [],
+      "redacted_env_names": []
+    },
+    "dry_run": false
+  },
+  "error": null
+}

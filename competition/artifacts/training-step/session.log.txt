@@ -1,0 +1,214 @@
+2026-12-08 07:07:33 UTC SESSION6 START base=db5cca3f head=94bbab20 rows=qwen3-4b-sft-lora-1gpu qwen3-4b-sft-1gpu
+2026-12-08 07:07:34 UTC TREE at 94bbab20, status: 0 changed files
+2026-12-08 07:07:34 UTC kit diff against the base (must be empty): 
+NVIDIA H200, 143771 MiB
+/dev/vda1       116G   68G   48G  59% /
+2026-12-08 07:07:34 UTC START run-qwen3-4b-sft-lora-1gpu (limit 16200 s)
+2026-12-08 11:37:34 UTC END   run-qwen3-4b-sft-lora-1gpu exit 124 after 16200 s
+[compare] qwen3-4b-sft-lora-1gpu seq 2k, batch 1 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/2048x1/head-3
+[compare] qwen3-4b-sft-lora-1gpu seq 2k, batch 32 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/2048x32/head-1
+[compare] qwen3-4b-sft-lora-1gpu seq 2k, batch 32 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/2048x32/base-1
+[compare] qwen3-4b-sft-lora-1gpu seq 2k, batch 32 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/2048x32/base-2
+[compare] qwen3-4b-sft-lora-1gpu seq 2k, batch 32 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/2048x32/head-2
+[compare] qwen3-4b-sft-lora-1gpu seq 2k, batch 32 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/2048x32/head-3
+[compare] qwen3-4b-sft-lora-1gpu seq 2k, batch 32 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/2048x32/base-3
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 1 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x1/base-1
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 1 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x1/head-1
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 1 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x1/head-2
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 1 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x1/base-2
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 1 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x1/base-3
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 1 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x1/head-3
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 16 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x16/head-1
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 16 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x16/base-1
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 16 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x16/base-2
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 16 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x16/head-2
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 16 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x16/head-3
+[compare] qwen3-4b-sft-lora-1gpu seq 4k, batch 16 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/4096x16/base-3
+[compare] qwen3-4b-sft-lora-1gpu seq 8k, batch 1 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/8192x1/base-1
+[compare] qwen3-4b-sft-lora-1gpu seq 8k, batch 1 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/8192x1/head-1
+[compare] qwen3-4b-sft-lora-1gpu seq 8k, batch 1 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/8192x1/head-2
+[compare] qwen3-4b-sft-lora-1gpu seq 8k, batch 1 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/8192x1/base-2
+[compare] qwen3-4b-sft-lora-1gpu seq 8k, batch 1 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/8192x1/base-3
+[compare] qwen3-4b-sft-lora-1gpu seq 8k, batch 1 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/8192x1/head-3
+[compare] qwen3-4b-sft-lora-1gpu seq 8k, batch 8 head in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/8192x8/head-1
+[compare] qwen3-4b-sft-lora-1gpu seq 8k, batch 8 base in [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/8192x8/base-1
+{
+  "ok": false,
+  "command": "shell",
+  "version": "1.3.0",
+  "data": null,
+  "error": {
+    "code": "command_failed",
+    "exit_code": 130,
+    "message": "Interrupted by user.",
+    "hint": null,
+    "retryable": false
+  }
+}
+2026-12-08 11:37:34 UTC START report-qwen3-4b-sft-lora-1gpu (limit 300 s)
+2026-12-08 11:37:38 UTC END   report-qwen3-4b-sft-lora-1gpu exit 1 after 4 s
+        "-w",
+        "/workspace",
+        "halo:hopper-1.3.0",
+        "bash",
+        "-lc",
+        "python scripts/benchmarks/reference/compare.py report [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu"
+      ],
+      "image": {
+        "registry": "",
+        "repository": "halo",
+        "tag": "hopper-1.3.0",
+        "role": "trainer"
+      },
+      "working_dir": "/workspace",
+      "mounts": [
+        {
+          "host_path": "[REDACTED]/work/scratch/halo-head",
+          "container_path": "/workspace",
+          "read_only": false
+        },
+        {
+          "host_path": "[REDACTED]/work/scratch",
+          "container_path": "[REDACTED]/work/scratch",
+          "read_only": false
+        }
+      ],
+      "env": [
+        {
+          "name": "PYTHONPATH",
+          "value": "/workspace"
+        },
+        {
+          "name": "CUDA_DEVICE_MAX_CONNECTIONS",
+          "value": "1"
+        },
+        {
+          "name": "HF_HOME",
+          "value": "[REDACTED]/work/scratch/hf"
+        },
+        {
+          "name": "HF_DATASETS_CACHE",
+          "value": "[REDACTED]/work/scratch/hf/datasets"
+        },
+        {
+          "name": "TMPDIR",
+          "value": "[REDACTED]/work/scratch/tmp"
+        },
+        {
+          "name": "HALO_DATA_ROOT",
+          "value": "[REDACTED]/work/scratch"
+        }
+      ],
+      "staged_config_path": null,
+      "warnings": [],
+      "redacted_env_names": []
+    },
+    "dry_run": false
+  },
+  "error": null
+}
+2026-12-08 11:37:38 UTC START run-qwen3-4b-sft-1gpu (limit 16200 s)
+2026-12-08 13:48:50 UTC END   run-qwen3-4b-sft-1gpu exit 0 after 7872 s
+        {
+          "host_path": "[REDACTED]/work/scratch",
+          "container_path": "[REDACTED]/work/scratch",
+          "read_only": false
+        }
+      ],
+      "env": [
+        {
+          "name": "PYTHONPATH",
+          "value": "/workspace"
+        },
+        {
+          "name": "CUDA_DEVICE_MAX_CONNECTIONS",
+          "value": "1"
+        },
+        {
+          "name": "HF_HOME",
+          "value": "[REDACTED]/work/scratch/hf"
+        },
+        {
+          "name": "HF_DATASETS_CACHE",
+          "value": "[REDACTED]/work/scratch/hf/datasets"
+        },
+        {
+          "name": "TMPDIR",
+          "value": "[REDACTED]/work/scratch/tmp"
+        },
+        {
+          "name": "HALO_DATA_ROOT",
+          "value": "[REDACTED]/work/scratch"
+        }
+      ],
+      "staged_config_path": null,
+      "warnings": [],
+      "redacted_env_names": []
+    },
+    "dry_run": false
+  },
+  "error": null
+}
+2026-12-08 13:48:50 UTC START report-qwen3-4b-sft-1gpu (limit 300 s)
+2026-12-08 13:48:53 UTC END   report-qwen3-4b-sft-1gpu exit 0 after 3 s
+        "-w",
+        "/workspace",
+        "halo:hopper-1.3.0",
+        "bash",
+        "-lc",
+        "python scripts/benchmarks/reference/compare.py report [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-1gpu"
+      ],
+      "image": {
+        "registry": "",
+        "repository": "halo",
+        "tag": "hopper-1.3.0",
+        "role": "trainer"
+      },
+      "working_dir": "/workspace",
+      "mounts": [
+        {
+          "host_path": "[REDACTED]/work/scratch/halo-head",
+          "container_path": "/workspace",
+          "read_only": false
+        },
+        {
+          "host_path": "[REDACTED]/work/scratch",
+          "container_path": "[REDACTED]/work/scratch",
+          "read_only": false
+        }
+      ],
+      "env": [
+        {
+          "name": "PYTHONPATH",
+          "value": "/workspace"
+        },
+        {
+          "name": "CUDA_DEVICE_MAX_CONNECTIONS",
+          "value": "1"
+        },
+        {
+          "name": "HF_HOME",
+          "value": "[REDACTED]/work/scratch/hf"
+        },
+        {
+          "name": "HF_DATASETS_CACHE",
+          "value": "[REDACTED]/work/scratch/hf/datasets"
+        },
+        {
+          "name": "TMPDIR",
+          "value": "[REDACTED]/work/scratch/tmp"
+        },
+        {
+          "name": "HALO_DATA_ROOT",
+          "value": "[REDACTED]/work/scratch"
+        }
+      ],
+      "staged_config_path": null,
+      "warnings": [],
+      "redacted_env_names": []
+    },
+    "dry_run": false
+  },
+  "error": null
+}
+2026-12-08 13:48:53 UTC SESSION6 END

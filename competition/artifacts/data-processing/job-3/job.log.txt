@@ -1,0 +1,323 @@
+KERNEL 6.12.115-140.210.amzn2023.x86_64 NPROC 16 CPU  AMD EPYC 7R13 Processor CPUMAX 1600000 100000
+[compare] scratch root /scratch/reference (from --root)
+[compare] qwen3-4b-data-processing-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold data-processing run over the whole sample on 16 pinned CPUs. A launch an earlier run of the
+[compare] qwen3-4b-data-processing-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/warm-up-base
+[compare] qwen3-4b-data-processing-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/base-1
+[compare] qwen3-4b-data-processing-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/head-1
+[compare] qwen3-4b-data-processing-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/head-2
+[compare] qwen3-4b-data-processing-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/base-2
+[compare] qwen3-4b-data-processing-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/base-3
+[compare] qwen3-4b-data-processing-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/head-3
+[compare] qwen3-4b-data-processing-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/head-4
+[compare] qwen3-4b-data-processing-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/base-4
+[compare] qwen3-4b-data-processing-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/base-5
+[compare] qwen3-4b-data-processing-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-data-processing-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/qwen3-4b-data-processing-cpu16/result.json
+ROW qwen3-4b-data-processing-cpu16 returncode 0 wall 570 s
+qwen3-4b-data-processing-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                          base rows/s         head rows/s  speedup  checks
+whole sample                       2,351.9            20,746.9    8.821  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 8.821 (+782.1%, 1 points outside noise)
+
+result:
+  metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: rows/s
+  repeats: 5
+  baseline: 2351.9
+  value: 20746.9
+  conditions: 'reference row qwen3-4b-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers
+    on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved repeats
+    per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 8.8212 (+782.12%): the geometric mean of the speedups of
+    the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat:
+    inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the head''s
+    warm-up launch: whole sample 60.5/22.3, 25.3. Seconds the head''s median saves in the clock and from launch to exit: whole
+    sample 37.7/38.2. The head''s warm-up launch in the clock over its measured median: whole sample 1.19. CPU seconds in
+    the clock per pinned CPU and second, the median base/head: whole sample 0.72/0.33 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 2351.9
+    value: 20746.9
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] nemotron-3.5-lightning-data-processing-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold data-processing run over the whole sample on 16 pinned CPUs. A launch an earl
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/warm-up-base
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/base-1
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/head-1
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/head-2
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/base-2
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/base-3
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/head-3
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/head-4
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/base-4
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/base-5
+[compare] nemotron-3.5-lightning-data-processing-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/nemotron-3.5-lightning-data-processing-cpu16/result.json
+ROW nemotron-3.5-lightning-data-processing-cpu16 returncode 0 wall 477 s
+nemotron-3.5-lightning-data-processing-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                          base rows/s         head rows/s  speedup  checks
+whole sample                       3,008.1            23,612.8    7.850  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 7.850 (+685.0%, 1 points outside noise)
+
+result:
+  metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: rows/s
+  repeats: 5
+  baseline: 3008.1
+  value: 23612.8
+  conditions: 'reference row nemotron-3.5-lightning-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only,
+    16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 7.8498 (+684.98%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 50.0/20.7, 22.8. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 29.0/29.3. The head''s warm-up launch in the clock over its measured median: whole sample 1.08. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.76/0.33 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 3008.1
+    value: 23612.8
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] mistral-small-4-data-processing-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold data-processing run over the whole sample on 16 pinned CPUs. A launch an earlier run
+[compare] mistral-small-4-data-processing-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/warm-up-base
+[compare] mistral-small-4-data-processing-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/base-1
+[compare] mistral-small-4-data-processing-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/head-1
+[compare] mistral-small-4-data-processing-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/head-2
+[compare] mistral-small-4-data-processing-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/base-2
+[compare] mistral-small-4-data-processing-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/base-3
+[compare] mistral-small-4-data-processing-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/head-3
+[compare] mistral-small-4-data-processing-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/head-4
+[compare] mistral-small-4-data-processing-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/base-4
+[compare] mistral-small-4-data-processing-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/base-5
+[compare] mistral-small-4-data-processing-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-data-processing-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/mistral-small-4-data-processing-cpu16/result.json
+ROW mistral-small-4-data-processing-cpu16 returncode 0 wall 452 s
+mistral-small-4-data-processing-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                          base rows/s         head rows/s  speedup  checks
+whole sample                       3,069.7            22,779.0    7.421  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 7.421 (+642.1%, 1 points outside noise)
+
+result:
+  metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: rows/s
+  repeats: 5
+  baseline: 3069.7
+  value: 22779.0
+  conditions: 'reference row mistral-small-4-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16
+    map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 7.4207 (+642.07%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 49.5/21.0, 20.5. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 28.2/28.5. The head''s warm-up launch in the clock over its measured median: whole sample 0.94. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.73/0.34 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 3069.7
+    value: 22779.0
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] inkling2-small-data-processing-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold data-processing run over the whole sample on 16 pinned CPUs. A launch an earlier run 
+[compare] inkling2-small-data-processing-cpu16 whole sample base in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/warm-up-base
+[compare] inkling2-small-data-processing-cpu16 whole sample base in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/base-1
+[compare] inkling2-small-data-processing-cpu16 whole sample head in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/head-1
+[compare] inkling2-small-data-processing-cpu16 whole sample head in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/head-2
+[compare] inkling2-small-data-processing-cpu16 whole sample base in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/base-2
+[compare] inkling2-small-data-processing-cpu16 whole sample base in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/base-3
+[compare] inkling2-small-data-processing-cpu16 whole sample head in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/head-3
+[compare] inkling2-small-data-processing-cpu16 whole sample head in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/head-4
+[compare] inkling2-small-data-processing-cpu16 whole sample base in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/base-4
+[compare] inkling2-small-data-processing-cpu16 whole sample base in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/base-5
+[compare] inkling2-small-data-processing-cpu16 whole sample head in /scratch/reference/results/inkling2-small-data-processing-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/inkling2-small-data-processing-cpu16/result.json
+ROW inkling2-small-data-processing-cpu16 returncode 0 wall 469 s
+inkling2-small-data-processing-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                          base rows/s         head rows/s  speedup  checks
+whole sample                       2,865.0            21,039.3    7.344  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 7.344 (+634.4%, 1 points outside noise)
+
+result:
+  metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: rows/s
+  repeats: 5
+  baseline: 2865.0
+  value: 21039.3
+  conditions: 'reference row inkling2-small-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 7.3436 (+634.36%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 51.5/21.8, 22.4. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 30.1/29.7. The head''s warm-up launch in the clock over its measured median: whole sample 0.98. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.74/0.33 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 2865.0
+    value: 21039.3
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] gpt-oss-20b-data-processing-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold data-processing run over the whole sample on 16 pinned CPUs. A launch an earlier run of 
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/warm-up-base
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/base-1
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/head-1
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/head-2
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/base-2
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/base-3
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/head-3
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/head-4
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/base-4
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/base-5
+[compare] gpt-oss-20b-data-processing-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/gpt-oss-20b-data-processing-cpu16/result.json
+ROW gpt-oss-20b-data-processing-cpu16 returncode 0 wall 462 s
+gpt-oss-20b-data-processing-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                          base rows/s         head rows/s  speedup  checks
+whole sample                       3,028.1            22,660.3    7.483  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 7.483 (+648.3%, 1 points outside noise)
+
+result:
+  metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: rows/s
+  repeats: 5
+  baseline: 3028.1
+  value: 22660.3
+  conditions: 'reference row gpt-oss-20b-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 7.4833 (+648.33%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 49.7/21.3, 21.9. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 28.6/28.4. The head''s warm-up launch in the clock over its measured median: whole sample 1.03. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.73/0.33 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 3028.1
+    value: 22660.3
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] muse-glimmer-30b-data-processing-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold data-processing run over the whole sample on 16 pinned CPUs. A launch an earlier ru
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/warm-up-base
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/base-1
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/head-1
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/head-2
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/base-2
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/base-3
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/head-3
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/head-4
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/base-4
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/base-5
+[compare] muse-glimmer-30b-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/muse-glimmer-30b-data-processing-cpu16/result.json
+ROW muse-glimmer-30b-data-processing-cpu16 returncode 0 wall 681 s
+muse-glimmer-30b-data-processing-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                          base rows/s         head rows/s  speedup  checks
+whole sample                       1,729.4            15,174.5    8.775  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 8.775 (+777.5%, 1 points outside noise)
+
+result:
+  metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: rows/s
+  repeats: 5
+  baseline: 1729.4
+  value: 15174.5
+  conditions: 'reference row muse-glimmer-30b-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16
+    map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 8.7745 (+777.45%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 86.1/29.6, 31.2. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 51.2/56.5. The head''s warm-up launch in the clock over its measured median: whole sample 1.34. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.69/0.31 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1729.4
+    value: 15174.5
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] gemma4-26b-a4b-data-processing-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold data-processing run over the whole sample on 16 pinned CPUs. A launch an earlier run 
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/warm-up-base
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/base-1
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/head-1
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/head-2
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/base-2
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/base-3
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/head-3
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/head-4
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/base-4
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/base-5
+[compare] gemma4-26b-a4b-data-processing-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/gemma4-26b-a4b-data-processing-cpu16/result.json
+ROW gemma4-26b-a4b-data-processing-cpu16 returncode 0 wall 578 s
+gemma4-26b-a4b-data-processing-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                          base rows/s         head rows/s  speedup  checks
+whole sample                       2,641.5            13,133.7    4.972  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 4.972 (+397.2%, 1 points outside noise)
+
+result:
+  metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: rows/s
+  repeats: 5
+  baseline: 2641.5
+  value: 13133.7
+  conditions: 'reference row gemma4-26b-a4b-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 4.9720 (+397.20%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 57.4/28.8, 31.7. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 30.2/28.6. The head''s warm-up launch in the clock over its measured median: whole sample 1.09. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.60/0.32 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 2641.5
+    value: 13133.7
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] muse-spark-open-data-processing-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold data-processing run over the whole sample on 16 pinned CPUs. A launch an earlier run
+[compare] muse-spark-open-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/warm-up-base
+[compare] muse-spark-open-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/base-1
+[compare] muse-spark-open-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/head-1
+[compare] muse-spark-open-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/head-2
+[compare] muse-spark-open-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/base-2
+[compare] muse-spark-open-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/base-3
+[compare] muse-spark-open-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/head-3
+[compare] muse-spark-open-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/head-4
+[compare] muse-spark-open-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/base-4
+[compare] muse-spark-open-data-processing-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/base-5
+[compare] muse-spark-open-data-processing-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-data-processing-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/muse-spark-open-data-processing-cpu16/result.json
+ROW muse-spark-open-data-processing-cpu16 returncode 0 wall 545 s
+muse-spark-open-data-processing-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                          base rows/s         head rows/s  speedup  checks
+whole sample                       2,248.9            19,316.2    8.589  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 8.589 (+758.9%, 1 points outside noise)
+
+result:
+  metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: rows/s
+  repeats: 5
+  baseline: 2248.9
+  value: 19316.2
+  conditions: 'reference row muse-spark-open-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16
+    map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 8.5893 (+758.93%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 64.0/23.2, 25.7. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 39.3/40.8. The head''s warm-up launch in the clock over its measured median: whole sample 1.08. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.75/0.32 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 2248.9
+    value: 19316.2
+
+ALL ROWS DONE
+Hint: If the job is still running, use `hf jobs logs -f DevSrijit/6b1314a55f905d980056cc4a` to stream new logs until it completes.

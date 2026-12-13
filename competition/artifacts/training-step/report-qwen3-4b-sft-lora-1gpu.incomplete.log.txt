@@ -1,0 +1,140 @@
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.03 (build 286725635)
+PyTorch Version 2.11.0a0+a6c236b
+Container image Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+NOTE: CUDA Forward Compatibility mode ENABLED.
+  Using CUDA 13.2 driver version 595.45.04 with kernel driver version 580.196.07.
+  See https://docs.nvidia.com/deploy/cuda-compatibility/ for details.
+
+NOTE: Mellanox network driver detected, but NVIDIA peer memory driver not
+      detected.  Multi-node communication performance may be reduced.
+
+[REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu/result.json does not exist: `report` reads the directory a `run` or `rl` wrote with --out
+{
+  "ok": true,
+  "command": "shell",
+  "version": "1.3.0",
+  "data": {
+    "mode": "docker",
+    "returncode": 1,
+    "plan": {
+      "mode": "docker",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--label",
+        "ai.whitecircle.whitehalo=1",
+        "--label",
+        "ai.whitecircle.whitehalo.shell=1",
+        "--gpus",
+        "all",
+        "--ipc=host",
+        "--shm-size=128g",
+        "--ulimit",
+        "memlock=-1",
+        "--ulimit",
+        "stack=67108864",
+        "--network",
+        "host",
+        "--cap-add=SYS_PTRACE",
+        "-e",
+        "PYTHONPATH=/workspace",
+        "-e",
+        "CUDA_DEVICE_MAX_CONNECTIONS=1",
+        "-e",
+        "HF_HOME=[REDACTED]/work/scratch/hf",
+        "-e",
+        "HF_DATASETS_CACHE=[REDACTED]/work/scratch/hf/datasets",
+        "-e",
+        "TMPDIR=[REDACTED]/work/scratch/tmp",
+        "-e",
+        "HALO_DATA_ROOT=[REDACTED]/work/scratch",
+        "-v",
+        "[REDACTED]/work/scratch/halo-head:/workspace",
+        "-v",
+        "[REDACTED]/work/scratch:[REDACTED]/work/scratch",
+        "-w",
+        "/workspace",
+        "halo:hopper-1.3.0",
+        "bash",
+        "-lc",
+        "python scripts/benchmarks/reference/compare.py report [REDACTED]/work/scratch/full-94bbab20/results/qwen3-4b-sft-lora-1gpu"
+      ],
+      "image": {
+        "registry": "",
+        "repository": "halo",
+        "tag": "hopper-1.3.0",
+        "role": "trainer"
+      },
+      "working_dir": "/workspace",
+      "mounts": [
+        {
+          "host_path": "[REDACTED]/work/scratch/halo-head",
+          "container_path": "/workspace",
+          "read_only": false
+        },
+        {
+          "host_path": "[REDACTED]/work/scratch",
+          "container_path": "[REDACTED]/work/scratch",
+          "read_only": false
+        }
+      ],
+      "env": [
+        {
+          "name": "PYTHONPATH",
+          "value": "/workspace"
+        },
+        {
+          "name": "CUDA_DEVICE_MAX_CONNECTIONS",
+          "value": "1"
+        },
+        {
+          "name": "HF_HOME",
+          "value": "[REDACTED]/work/scratch/hf"
+        },
+        {
+          "name": "HF_DATASETS_CACHE",
+          "value": "[REDACTED]/work/scratch/hf/datasets"
+        },
+        {
+          "name": "TMPDIR",
+          "value": "[REDACTED]/work/scratch/tmp"
+        },
+        {
+          "name": "HALO_DATA_ROOT",
+          "value": "[REDACTED]/work/scratch"
+        }
+      ],
+      "staged_config_path": null,
+      "warnings": [],
+      "redacted_env_names": []
+    },
+    "dry_run": false
+  },
+  "error": null
+}
