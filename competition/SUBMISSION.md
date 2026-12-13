@@ -6,9 +6,12 @@
 - Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 - Category (optimization tracks): data-processing
 - Reference row (optimization tracks): nemotron-3.5-lightning-data-processing-cpu16
-- Best-use tracks: modal
+- Best-use tracks: modal, lovable
 - Team lead: @devsrijit
 - Branch of the public fork that holds the final code: opt-nemotron
+- Writeup, on Lovable: https://the-record.lovable.app/opt-nemotron (site code: https://github.com/devsrijit/the-record)
+- Agent session logs (trajectories): https://huggingface.co/datasets/DevSrijit/halo-trajectories
+- Result files behind the numbers: `competition/artifacts/` (its README maps each number to a file)
 
 ## What changed and why
 
