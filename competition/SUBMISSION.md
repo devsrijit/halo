@@ -6,9 +6,12 @@
 - Model: meta-models/Muse-Glimmer-30B
 - Category (optimization tracks): data-processing
 - Reference row (optimization tracks): muse-glimmer-30b-data-processing-cpu16
-- Best-use tracks: modal
+- Best-use tracks: modal, lovable
 - Team lead: @devsrijit
 - Branch of the public fork that holds the final code: opt-meta
+- Writeup, on Lovable: https://the-record.lovable.app/opt-meta (site code: https://github.com/devsrijit/the-record)
+- Agent session logs (trajectories): https://huggingface.co/datasets/DevSrijit/halo-trajectories
+- Result files behind the numbers: `competition/artifacts/` (its README maps each number to a file)
 
 ## What changed and why
 

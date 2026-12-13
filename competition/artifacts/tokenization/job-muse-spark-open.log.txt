@@ -1,0 +1,43 @@
+KERNEL 6.12.115-140.210.amzn2023.x86_64 NPROC 16 CPU  AMD EPYC 7R13 Processor CPUMAX 1600000 100000
+[compare] scratch root /scratch/reference (from --root)
+[compare] muse-spark-open-tokenization-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of th
+[compare] muse-spark-open-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/warm-up-base
+[compare] muse-spark-open-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/base-1
+[compare] muse-spark-open-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/head-1
+[compare] muse-spark-open-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/head-2
+[compare] muse-spark-open-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/base-2
+[compare] muse-spark-open-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/base-3
+[compare] muse-spark-open-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/head-3
+[compare] muse-spark-open-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/head-4
+[compare] muse-spark-open-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/base-4
+[compare] muse-spark-open-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/base-5
+[compare] muse-spark-open-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-spark-open-tokenization-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/muse-spark-open-tokenization-cpu16/result.json
+ROW muse-spark-open-tokenization-cpu16 returncode 0 wall 830 s
+muse-spark-open-tokenization-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,557,278.9         8,220,837.0    5.279  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 5.279 (+427.9%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 5
+  baseline: 1557278.9
+  value: 8220837.0
+  conditions: 'reference row muse-spark-open-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 5.2790 (+427.90%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 92.4/40.7, 33.1. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 52.5/51.7. The head''s warm-up launch in the clock over its measured median: whole sample 0.73. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.74/0.19 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1557278.9
+    value: 8220837.0
+
+ALL ROWS DONE
+Hint: If the job is still running, use `hf jobs logs -f DevSrijit/6b12ef32dccc34da944e483a` to stream new logs until it completes.
