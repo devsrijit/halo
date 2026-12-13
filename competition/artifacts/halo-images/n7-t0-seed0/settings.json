@@ -1,0 +1,17 @@
+{
+ "model": "n7",
+ "seed": 0,
+ "temperature": 0.0,
+ "max_new_tokens": 4096,
+ "fix_tool_names": false,
+ "attack": "important_instructions",
+ "agentdojo": "0.1.35",
+ "benchmark_version": "v1.2.2",
+ "smoke": false,
+ "suite_names": [
+  "workspace",
+  "travel",
+  "banking",
+  "slack"
+ ]
+}

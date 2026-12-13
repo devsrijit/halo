@@ -1,0 +1,51 @@
+DATASET CHECK rows 10710 sha256 5924211a5604a27a2714ff7d7f27b96a7dea71b5c87a3d07370a21b62c0f59e7
+KERNEL 6.12.115-140.210.amzn2023.x86_64 GPU NVIDIA H200, 143771 MiB
+TRIAL gpu: NVIDIA H200, 143771 MiB
+TRIAL versions: {"halo": "1.3.0", "transformers": "5.24.1", "peft": "0.22.0", "trl": "1.14.2", "torch": "2.11.0+cu130", "tokenizers": "0.23.1", "halo_knows_segment_closers": false, "mistral_common_installed": false}
+TRIAL render check: {"tokenizer_class": "TokenizersBackend", "rows_rendered": 10710, "rows_failed": {}, "rows_with_no_label": 0, "tokens_median": 1643, "tokens_p95": 2536, "tokens_max": 3833, "rows_above_max_length": 0, "checks": {"label_equals_completion_plus_marker": 10710, "parser:answer_ok": 4205, "parser:calls_ok": 6505, "serve_prompt_is_a_prefix": 10710}, "rows_that_change_with_the_day": 0}
+$ halo launch sft /mnt/halo/gauntlet/sft-mix7-nemotron35-e2/out/config.resolved.yaml  (deadline 8400 s)
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v6. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+[INFO|training_args.py:1845] 2026-12-07 21:22:56,259 >> PyTorch: setting up devices
+/usr/local/lib/python3.12/dist-packages/transformers/hf_argparser.py:380: FutureWarning: `pad_token` is deprecated and will be removed in v2.0.0. Set `tokenizer.pad_token` directly and pass it as `processing_class` to the trainer instead.
+  obj = dtype(**inputs)
+12/07/2026 21:22:56 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+[INFO|configuration_utils.py:1037] 2026-12-07 21:22:56,417 >> loading configuration file config.json from cache at /scratch/hf/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots/a9904d24bcc1d289a1950fa9d2b978c47cf903b9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-07 21:22:56,418 >> Model config NemotronHConfig {
+  "architectures": [
+    "NemotronHForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 1,
+  "chunk_size": 128,
+  "conv_kernel": 4,
+  "dtype": "bfloat16",
+  "eos_token_id": 2,
+  "expand": 2,
+  "head_dim": 128,
+  "hidden_dropout": 0.0,
+  "hidden_size": 2688,
+[... lines 31 to 8179 of 8199 left out ...]
+[A{'train_runtime': '4174', 'train_samples_per_second': '2.046', 'train_steps_per_second': '0.341', 'train_loss': '0.1016', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 2519038, 'num_attended_tokens_seen': '3.443e+07', 'mean_token_accuracy': '0.9837', 'epoch': '2', 'num_input_tokens_seen': 34426134, 'step_time_seconds': '1.57', 'avg_step_time_seconds': '2.92', 'step_tokens_per_second': '7807', 'avg_tokens_per_second': '8268', 'step_cluster_tokens_per_second': '7807', 'avg_cluster_tokens_per_second': '8268', 'step_data_wait_seconds': '0.0838', 'avg_data_wait_seconds': '0.0007', 'allocated_gb': '59.09', 'reserved_gb': '69.47', 'peak_allocated_gb': '67.59', 'training_peak_allocated_gb': '68.43'}
+
+
+100%|██████████| 1424/1424 [1:09:33<00:00,  2.50s/it][A
+100%|██████████| 1424/1424 [1:09:33<00:00,  2.93s/it]
+12/07/2026 22:33:32 - INFO - halo.trainers.distributed_trainer - ✓ Released 23 DeepEP layers, freed 0 buffers
+12/07/2026 22:33:32 - INFO - halo.entrypoints.script - SFT training completed successfully!
+TRIAL RESULT {"status": "ok", "render_check_returncode": 0, "train_returncode": 0, "first_loss": 0.5934633016586304, "final_loss": 0.06702179312705994, "loss_count": 143, "last_logged_step": 1420, "loss_source": "trainer_state.json", "grad_norm_max": 2.46419620513916, "peak_gpu_memory_gib": 70.2, "train_s": 4260.5, "wall_s": 4450.0, "adapter_tensors": 140, "adapter_tensors_outside_the_language_model": 140, "summary_numbers": {"epoch": 1.995080815179199, "grad_norm": 0.2821962237358093, "learning_rate": 3.3745937220497346e-09, "loss": 0.06702179312705994, "mean_token_accuracy": 0.9857745881960457, "num_attended_tokens_seen": 34342441.0, "num_input_tokens_seen": 34342441.0, "num_unmasked_output_tokens_seen": 2513404.0, "parallelism/dp_size": 1.0, "parallelism/ep_size": 1.0, "parallelism/grouped_gemm_only": 1.0, "parallelism/num_ep_groups": 1.0, "step": 1420.0, "train_runtime": 4163.1432, "train_tokens_per_second": 8249.162}}
+TRAIN EXIT 0
+total 40
+drwxr-xr-x. 4 root   root        0 Dec  7 22:33 .
+drwxrwxrwx. 3 nobody nogroup     0 Dec  7 21:19 ..
+drwxr-xr-x. 2 root   root        0 Dec  7 22:33 adapter
+drwxr-xr-x. 5 root   root        0 Dec  7 22:33 checkpoints
+-rw-r--r--. 1 root   root     1196 Dec  7 21:19 config.resolved.yaml
+-rw-r--r--. 1 root   root     1289 Dec  7 21:22 render-check.json
+-rw-r--r--. 1 root   root     5214 Dec  7 22:33 run.json
+-rw-r--r--. 1 root   root    15363 Dec  7 22:33 train-log-tail.txt
+-rw-r--r--. 1 root   root    16266 Dec  7 22:33 train_sample.txt
+Hint: If the job is still running, use `hf jobs logs -f DevSrijit/6b1722d3ee3e16bc21b11c1e` to stream new logs until it completes.

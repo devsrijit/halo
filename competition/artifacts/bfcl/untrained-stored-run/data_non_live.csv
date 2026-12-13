@@ -1,0 +1,4 @@
+Rank,Model,Non-Live Overall Acc,AST Summary,Simple AST,Python Simple AST,Java Simple AST,JavaScript Simple AST,Multiple AST,Parallel AST,Parallel Multiple AST,Irrelevance Detection
+1,n5-final,82.12%,82.12%,72.00%,93.00%,55.00%,68.00%,93.50%,84.50%,78.50%,87.08%
+2,n6,81.48%,81.48%,75.42%,93.25%,61.00%,72.00%,91.50%,85.00%,74.00%,85.42%
+3,base,80.77%,80.77%,69.08%,92.25%,57.00%,58.00%,92.00%,84.00%,78.00%,87.08%

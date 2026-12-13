@@ -1,0 +1,2 @@
+RENDER CHECK EXIT 0
+RENDER CHECK {"rows_rendered": 10715, "rows_failed": {}, "rows_with_no_label": 0, "tokens_median": 1643, "tokens_mean": 1639.7, "tokens_p95": 2536, "tokens_max": 3833, "rows_above_max_length": 0, "trained_tokens_median": 71, "checks": {"label_equals_completion_plus_marker": 10715, "parser:answer_ok": 4205, "parser:call_arguments_differ": 5, "parser:calls_ok": 6505, "serve_prompt_is_a_prefix": 10715}, "rows_that_change_with_the_day": 0, "first_row_index_for_each_problem": {"parser:call_arguments_differ": 1120}}

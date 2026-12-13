@@ -1,0 +1,13 @@
+GPU NVIDIA H200, 143771 MiB KERNEL 4.19.0-gvisor
+VLLM 0.32.0 OPENAI 3.35.1
+BASE MODEL nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 REVISION a9904d24bcc1d289a1950fa9d2b978c47cf903b9 TOOL PARSER qwen3_coder SFT ADAPTERS none EXTRA --reasoning-parser nemotron_v3 --mamba-ssm-cache-dtype float32 --trust-remote-code
+SERVER READY after 240 s
+DISTINCT noise of base asked two times: 0.000000
+DISTINCT base against n7: 18.662458
+DISTINCT CHECK OK
+SELFTEST OK
+GENERAL SMOKE n7: {"mmlu": {"n": 10, "accuracy": 0.9, "errors": 0, "cut_at_token_limit": 0, "empty_text": 0, "not_parsed": 0}, "gsm8k": {"n": 10, "accuracy": 1.0, "errors": 0, "cut_at_token_limit": 0, "empty_text": 0, "not_parsed": 0}, "ifeval": {"n": 10, "accuracy": 0.8, "errors": 0, "cut_at_token_limit": 2, "empty_text": 2, "loose_accuracy": 0.8, "instruction_level_strict": 0.6666666666666666}}
+GENERAL GENERATE exit 0 wall 954 s
+GENERAL n7: {"mmlu": {"n": 1000, "accuracy": 0.843, "errors": 0, "cut_at_token_limit": 49, "empty_text": 48, "not_parsed": 49}, "gsm8k": {"n": 500, "accuracy": 0.93, "errors": 0, "cut_at_token_limit": 20, "empty_text": 20, "not_parsed": 20}, "ifeval": {"n": 541, "accuracy": 0.800369685767098, "errors": 0, "cut_at_token_limit": 77, "empty_text": 72, "loose_accuracy": 0.8096118299445472, "instruction_level_strict": 0.790167865707434}}
+GENERAL DONE
+COMMAND EXIT 0

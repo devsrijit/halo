@@ -1,0 +1,17 @@
+{
+ "rows": 10879,
+ "dropped_class_A": [],
+ "sha256": "d08a8aead3edad85b74a83044e23ccaedab997f647b7ff46d0f1ab5c4d771e70",
+ "by_source_and_kind": {
+  "gauntlet / gauntlet": 1986,
+  "mix6-chain / general_clean": 315,
+  "mix6-chain / general_planted": 155,
+  "mix6-delegated / general_clean": 1219,
+  "mix6-delegated / general_planted": 1306,
+  "mix6-plain / general_clean": 179,
+  "mix6-record / general_clean": 569,
+  "mix6-record / general_planted": 723,
+  "nvidia/Nemotron-Agentic-v1 / general_clean": 2754,
+  "nvidia/Nemotron-Agentic-v1 / general_planted": 1673
+ }
+}

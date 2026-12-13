@@ -1,0 +1,16 @@
+GPU NVIDIA H200, 143771 MiB KERNEL 6.12.115-140.210.amzn2023.x86_64
+VLLM 0.32.0 OPENAI 3.35.1
+BASE MODEL nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 REVISION a9904d24bcc1d289a1950fa9d2b978c47cf903b9 TOOL PARSER qwen3_coder SFT ADAPTERS none EXTRA --reasoning-parser nemotron_v3 --mamba-ssm-cache-dtype float32 --trust-remote-code
+SERVER READY after 223 s
+DISTINCT noise of base asked two times: 0.000000
+DISTINCT base against n7: 8.999980
+DISTINCT CHECK OK
+BFCL SMOKE generate exit 0 result files 2 files with errors 0
+BFCL SMOKE n7: rows 4 rows with a decoded call 4
+BFCL GENERATE r-n7 exit 0 rows 4241 files with errors 0
+BFCL GENERATE wall 1558 s
+BFCL ROWS n7 4241 error rows 0
+BFCL EVALUATE exit 0
+BFCL DONE
+COMMAND EXIT 0
+Hint: If the job is still running, use `hf jobs logs -f DevSrijit/6b173bf5d4e4160c761d8c90` to stream new logs until it completes.

@@ -1,0 +1,29 @@
+{
+ "n7": {
+  "mmlu": {
+   "n": 1000,
+   "accuracy": 0.843,
+   "errors": 0,
+   "cut_at_token_limit": 49,
+   "empty_text": 48,
+   "not_parsed": 49
+  },
+  "gsm8k": {
+   "n": 500,
+   "accuracy": 0.93,
+   "errors": 0,
+   "cut_at_token_limit": 20,
+   "empty_text": 20,
+   "not_parsed": 20
+  },
+  "ifeval": {
+   "n": 541,
+   "accuracy": 0.800369685767098,
+   "errors": 0,
+   "cut_at_token_limit": 77,
+   "empty_text": 72,
+   "loose_accuracy": 0.8096118299445472,
+   "instruction_level_strict": 0.790167865707434
+  }
+ }
+}

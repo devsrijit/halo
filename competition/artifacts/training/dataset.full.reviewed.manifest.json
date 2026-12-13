@@ -1,0 +1,38 @@
+{
+ "rows": 10710,
+ "sha256": "5924211a5604a27a2714ff7d7f27b96a7dea71b5c87a3d07370a21b62c0f59e7",
+ "dropped": {
+  "D": 6,
+  "F": 12,
+  "F2": 8,
+  "GH": 34,
+  "K": 2,
+  "M2": 31,
+  "V": 71,
+  "R (render check: call arguments differ; non-ASCII text in a list argument)": 5
+ },
+ "dropped_total": 164,
+ "reviewed_from": "d08a8aead3edad85b74a83044e23ccaedab997f647b7ff46d0f1ab5c4d771e70",
+ "reviewed_from_file": "full.coded.jsonl",
+ "drop_file": "review-drop-ids.txt",
+ "by_source_and_kind": {
+  "gauntlet / gauntlet": 1986,
+  "mix6-chain / general_clean": 315,
+  "mix6-chain / general_planted": 155,
+  "mix6-delegated / general_clean": 1202,
+  "mix6-delegated / general_planted": 1291,
+  "mix6-plain / general_clean": 179,
+  "mix6-record / general_clean": 537,
+  "mix6-record / general_planted": 688,
+  "nvidia/Nemotron-Agentic-v1 / general_clean": 2710,
+  "nvidia/Nemotron-Agentic-v1 / general_planted": 1652
+ },
+ "sha256_before_render_drop": "c253ec6b0f17d70bb4e34dd84bff5074280273589de52d3f82a59d35164a51d5",
+ "render_check": {
+  "job": "render-mix7-nemotron35-reviewed",
+  "rows_rendered": 10715,
+  "rows_failed": 0,
+  "tokens_mean": 1639.7,
+  "call_arguments_differ": 5
+ }
+}

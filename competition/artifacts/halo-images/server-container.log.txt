@@ -1,0 +1,8 @@
+GPU NVIDIA H200, 143771 MiB KERNEL 6.11.0-1016-nvidia
+VLLM 0.32.0 OPENAI 3.35.1
+BASE MODEL nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 REVISION a9904d24bcc1d289a1950fa9d2b978c47cf903b9 TOOL PARSER qwen3_coder SFT ADAPTERS none EXTRA --reasoning-parser nemotron_v3 --mamba-ssm-cache-dtype float32 --trust-remote-code
+SERVER READY after 219 s
+DISTINCT noise of base asked two times: 0.000000
+DISTINCT base against n7: 18.157437
+DISTINCT CHECK OK
+HOLD
