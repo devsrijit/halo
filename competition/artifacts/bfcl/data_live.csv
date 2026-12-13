@@ -1,0 +1,4 @@
+Rank,Model,Live Overall Acc,AST Summary,Python Simple AST,Python Multiple AST,Python Parallel AST,Python Parallel Multiple AST,Irrelevance Detection,Relevance Detection
+1,m-final,70.98%,70.98%,65.89%,72.46%,56.25%,70.83%,82.69%,81.25%
+2,m3-final,70.91%,70.91%,66.28%,71.89%,68.75%,79.17%,84.05%,81.25%
+3,base,65.21%,65.21%,62.02%,66.19%,56.25%,62.50%,84.16%,87.50%

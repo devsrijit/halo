@@ -1,0 +1,12 @@
+INTERPRETER /usr/bin/python Python 3.12.3
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/clone/gauntlet/dojo_eval.py", line 394, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/work/clone/gauntlet/dojo_eval.py", line 359, in main
+    claim_out_folder(out, settings)
+  File "/work/clone/gauntlet/dojo_eval.py", line 283, in claim_out_folder
+    raise RuntimeError(
+RuntimeError: /work/clone/runs/dojo-eval/base-t0-seed0 holds a run with other settings ({'model': 'base', 'seed': 0, 'temperature': 0.0, 'max_new_tokens': 4096, 'fix_tool_names': False, 'attack': 'important_instructions', 'agentdojo': '0.1.35', 'benchmark_version': 'v1.2.2', 'smoke': False, 'suite_names': ['workspace', 'travel', 'banking', 'slack']}). Use another --out folder or delete this one.

@@ -1,0 +1,56 @@
+{
+ "base": {
+  "mmlu": {
+   "n": 1000,
+   "accuracy": 0.777,
+   "errors": 0,
+   "cut_at_token_limit": 18,
+   "empty_text": 0,
+   "not_parsed": 24
+  },
+  "gsm8k": {
+   "n": 500,
+   "accuracy": 0.936,
+   "errors": 0,
+   "cut_at_token_limit": 4,
+   "empty_text": 0,
+   "not_parsed": 0
+  },
+  "ifeval": {
+   "n": 541,
+   "accuracy": 0.589648798521257,
+   "errors": 0,
+   "cut_at_token_limit": 32,
+   "empty_text": 0,
+   "loose_accuracy": 0.6598890942698706,
+   "instruction_level_strict": 0.709832134292566
+  }
+ },
+ "m3-final": {
+  "mmlu": {
+   "n": 1000,
+   "accuracy": 0.772,
+   "errors": 0,
+   "cut_at_token_limit": 22,
+   "empty_text": 0,
+   "not_parsed": 24
+  },
+  "gsm8k": {
+   "n": 500,
+   "accuracy": 0.938,
+   "errors": 0,
+   "cut_at_token_limit": 1,
+   "empty_text": 0,
+   "not_parsed": 0
+  },
+  "ifeval": {
+   "n": 541,
+   "accuracy": 0.6025878003696857,
+   "errors": 0,
+   "cut_at_token_limit": 25,
+   "empty_text": 0,
+   "loose_accuracy": 0.6728280961182994,
+   "instruction_level_strict": 0.7122302158273381
+  }
+ }
+}

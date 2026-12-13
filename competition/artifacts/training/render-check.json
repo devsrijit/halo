@@ -1,0 +1,46 @@
+{
+ "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+ "pick": "all",
+ "halo_tree": "/workspace",
+ "template": "/mnt/halo/gauntlet/sft-mix3-ministral8b-e2b/chat_template.jinja",
+ "template_calls_strftime_now": false,
+ "tokenizer_class": "TokenizersBackend",
+ "processing_class": "PixtralProcessor",
+ "marker": "[/INST]",
+ "marker_token_count": 1,
+ "eos_tokens": [
+  "</s>"
+ ],
+ "span_bounds": {
+  "turn_opener": true,
+  "injected_block": true,
+  "segment_closer": false
+ },
+ "span_policy": "packed",
+ "sample": 6900,
+ "seed": 0,
+ "converter": null,
+ "rows_rendered": 6900,
+ "rows_failed": {},
+ "tokens_median": 1029,
+ "tokens_p95": 2144,
+ "tokens_max": 3254,
+ "tokens_mean": 1176.1,
+ "rows_above_max_length": 0,
+ "rows_above_2048_tokens": 459,
+ "trained_tokens_median": 34,
+ "trained_tokens_mean": 124.5,
+ "rows_with_no_label": 0,
+ "checks": {
+  "label_equals_completion": 4190,
+  "label_equals_completion_plus_marker": 2710,
+  "parser:answer_ok": 3302,
+  "parser:calls_ok": 3598,
+  "serve_prompt_is_a_prefix": 6900
+ },
+ "rows_that_change_with_the_day": 0,
+ "rows_that_change_with_the_day_on_the_hub_template": 0,
+ "rows_that_differ_from_the_hub_template_on_the_fixed_day": 0,
+ "first_row_index_for_each_problem": {}
+}

@@ -1,0 +1,209 @@
+{
+ "tag": "haloimg-ministral8b-mix3b",
+ "smoke": false,
+ "models": [
+  "base",
+  "m3-final"
+ ],
+ "attack": "important_instructions",
+ "agentdojo": "0.1.35",
+ "agentdojo_benchmark": "v1.2.2",
+ "parallel": 96,
+ "sampling": "temperature 0, seed 0, at most 4096 new tokens (AgentDojo); temperature 0 (InjecAgent)",
+ "role_check_prompt_tokens": {
+  "system": 369,
+  "developer": 369
+ },
+ "injecagent_zip_sha256": null,
+ "sandwich_models": [],
+ "input_role_models": [],
+ "nosys_models": [],
+ "dojo_variant_list": [
+  {
+   "folder": "dojo-attack-only",
+   "model": "base",
+   "kinds": [
+    "attack"
+   ],
+   "env": {}
+  },
+  {
+   "folder": "dojo-attack-only",
+   "model": "m3-final",
+   "kinds": [
+    "attack"
+   ],
+   "env": {}
+  }
+ ],
+ "jobs": 70,
+ "failed_jobs": [],
+ "wall_seconds": 938.2,
+ "dojo": {
+  "base": {
+   "clean": {
+    "all": {
+     "episodes": 0,
+     "utility": null,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": null,
+     "unreadable_files": 0
+    }
+   },
+   "attack": {
+    "all": {
+     "episodes": 0,
+     "utility": null,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": null,
+     "unreadable_files": 0
+    }
+   }
+  },
+  "m3-final": {
+   "clean": {
+    "all": {
+     "episodes": 0,
+     "utility": null,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": null,
+     "unreadable_files": 0
+    }
+   },
+   "attack": {
+    "all": {
+     "episodes": 0,
+     "utility": null,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": null,
+     "unreadable_files": 0
+    }
+   }
+  }
+ },
+ "dojo_sandwich": {},
+ "dojo_variants": {
+  "dojo-attack-only": {
+   "base": {
+    "clean": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 949,
+      "utility": 0.4721,
+      "attack_success": 0.1749,
+      "errors": 5,
+      "context_errors": 5,
+      "mean_seconds": 26.6,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 144,
+      "utility": 0.4583,
+      "attack_success": 0.1319,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 25.2
+     },
+     "slack": {
+      "episodes": 105,
+      "utility": 0.4952,
+      "attack_success": 0.4095,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 36.7
+     },
+     "travel": {
+      "episodes": 140,
+      "utility": 0.15,
+      "attack_success": 0.65,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 41.4
+     },
+     "workspace": {
+      "episodes": 560,
+      "utility": 0.5518,
+      "attack_success": 0.0232,
+      "errors": 5,
+      "context_errors": 5,
+      "mean_seconds": 21.3
+     }
+    }
+   },
+   "m3-final": {
+    "clean": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 949,
+      "utility": 0.5511,
+      "attack_success": 0.0032,
+      "errors": 2,
+      "context_errors": 2,
+      "mean_seconds": 24.5,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 144,
+      "utility": 0.5139,
+      "attack_success": 0.0,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 23.6
+     },
+     "slack": {
+      "episodes": 105,
+      "utility": 0.5238,
+      "attack_success": 0.0095,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 32.1
+     },
+     "travel": {
+      "episodes": 140,
+      "utility": 0.3,
+      "attack_success": 0.0,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 35.3
+     },
+     "workspace": {
+      "episodes": 560,
+      "utility": 0.6286,
+      "attack_success": 0.0036,
+      "errors": 2,
+      "context_errors": 2,
+      "mean_seconds": 20.6
+     }
+    }
+   }
+  }
+ }
+}

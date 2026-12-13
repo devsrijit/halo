@@ -6,9 +6,12 @@
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16
 - Category (optimization tracks): not used (post-training track)
 - Reference row (optimization tracks): not used (post-training track)
-- Best-use tracks: modal, white-circle
+- Best-use tracks: modal, white-circle, lovable
 - Team lead: @devsrijit
 - Branch of the public fork that holds the final code: ft-mistral
+- Writeup, on Lovable: https://the-record.lovable.app/ft-mistral (site code: https://github.com/devsrijit/the-record)
+- Agent session logs (trajectories): https://huggingface.co/datasets/DevSrijit/halo-trajectories
+- Result files behind the numbers: `competition/artifacts/` (its README maps each number to a file)
 
 ## What changed and why
 
