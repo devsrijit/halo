@@ -6,9 +6,12 @@
 - Model: google/gemma-4-12B-it
 - Category (optimization tracks): not used (post-training track)
 - Reference row (optimization tracks): not used (post-training track)
-- Best-use tracks: modal
+- Best-use tracks: modal, lovable
 - Team lead: @devsrijit
 - Branch of the public fork that holds the final code: ft-gemma
+- Writeup, on Lovable: https://the-record.lovable.app/ft-gemma (site code: https://github.com/devsrijit/the-record)
+- Agent session logs (trajectories): https://huggingface.co/datasets/DevSrijit/halo-trajectories
+- Result files behind the numbers: `competition/artifacts/` (its README maps each number to a file)
 
 ## What changed and why
 

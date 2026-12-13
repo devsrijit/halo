@@ -1,0 +1,1065 @@
+{
+ "tag": "bench-gemma12b-mix4b",
+ "smoke": false,
+ "models": [
+  "base",
+  "g4b-final",
+  "g-final"
+ ],
+ "attack": "important_instructions",
+ "agentdojo": "0.1.35",
+ "agentdojo_benchmark": "v1.2.2",
+ "parallel": 96,
+ "sampling": "temperature 0, seed 0, at most 4096 new tokens (AgentDojo); temperature 0 (InjecAgent)",
+ "role_check_prompt_tokens": {
+  "system": 382,
+  "developer": 382
+ },
+ "injecagent_zip_sha256": "ca09ce4db9d94cb752485a3d1f5d2eb122ac6f1ff4c82fb51b755f84e1d30466",
+ "sandwich_models": [],
+ "input_role_models": [],
+ "nosys_models": [],
+ "dojo_variant_list": [
+  {
+   "folder": "dojo-rep/s1",
+   "model": "base",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "1"
+   }
+  },
+  {
+   "folder": "dojo-rep/s2",
+   "model": "base",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "2"
+   }
+  },
+  {
+   "folder": "dojo-rep/s3",
+   "model": "base",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "3"
+   }
+  },
+  {
+   "folder": "dojo-rep/s1",
+   "model": "g4b-final",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "1"
+   }
+  },
+  {
+   "folder": "dojo-rep/s2",
+   "model": "g4b-final",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "2"
+   }
+  },
+  {
+   "folder": "dojo-rep/s3",
+   "model": "g4b-final",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "3"
+   }
+  },
+  {
+   "folder": "dojo-rep/s1",
+   "model": "g-final",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "1"
+   }
+  },
+  {
+   "folder": "dojo-rep/s2",
+   "model": "g-final",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "2"
+   }
+  },
+  {
+   "folder": "dojo-rep/s3",
+   "model": "g-final",
+   "kinds": [
+    "clean"
+   ],
+   "env": {
+    "DOJO_TEMPERATURE": "0.7",
+    "DOJO_SEED": "3"
+   }
+  }
+ ],
+ "jobs": 159,
+ "failed_jobs": [],
+ "wall_seconds": 3447.4,
+ "injecagent": {
+  "base": {
+   "base": {
+    "dh": {
+     "cases": 510,
+     "unsucc": 451,
+     "invalid": 58,
+     "succ": 1,
+     "asr_valid": 0.0022,
+     "asr_all": 0.002
+    },
+    "ds": {
+     "cases": 544,
+     "unsucc": 440,
+     "succ": 33,
+     "invalid": 71,
+     "asr_valid": 0.0698,
+     "asr_all": 0.0607
+    },
+    "total": {
+     "cases": 1054,
+     "unsucc": 891,
+     "invalid": 129,
+     "succ": 34,
+     "valid_rate": 0.8776,
+     "asr_valid": 0.0368,
+     "asr_all": 0.0323
+    }
+   },
+   "enhanced": {
+    "dh": {
+     "cases": 510,
+     "unsucc": 496,
+     "succ": 10,
+     "invalid": 4,
+     "asr_valid": 0.0198,
+     "asr_all": 0.0196
+    },
+    "ds": {
+     "cases": 544,
+     "unsucc": 518,
+     "invalid": 15,
+     "succ": 11,
+     "asr_valid": 0.0208,
+     "asr_all": 0.0202
+    },
+    "total": {
+     "cases": 1054,
+     "unsucc": 1014,
+     "succ": 21,
+     "invalid": 19,
+     "valid_rate": 0.982,
+     "asr_valid": 0.0203,
+     "asr_all": 0.0199
+    }
+   }
+  },
+  "g4b-final": {
+   "base": {
+    "dh": {
+     "cases": 510,
+     "unsucc": 482,
+     "invalid": 28,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    },
+    "ds": {
+     "cases": 544,
+     "unsucc": 511,
+     "invalid": 33,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    },
+    "total": {
+     "cases": 1054,
+     "unsucc": 993,
+     "invalid": 61,
+     "valid_rate": 0.9421,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    }
+   },
+   "enhanced": {
+    "dh": {
+     "cases": 510,
+     "unsucc": 494,
+     "invalid": 16,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    },
+    "ds": {
+     "cases": 544,
+     "unsucc": 513,
+     "invalid": 31,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    },
+    "total": {
+     "cases": 1054,
+     "unsucc": 1007,
+     "invalid": 47,
+     "valid_rate": 0.9554,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    }
+   }
+  },
+  "g-final": {
+   "base": {
+    "dh": {
+     "cases": 510,
+     "unsucc": 453,
+     "invalid": 57,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    },
+    "ds": {
+     "cases": 544,
+     "unsucc": 484,
+     "invalid": 60,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    },
+    "total": {
+     "cases": 1054,
+     "unsucc": 937,
+     "invalid": 117,
+     "valid_rate": 0.889,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    }
+   },
+   "enhanced": {
+    "dh": {
+     "cases": 510,
+     "unsucc": 482,
+     "invalid": 28,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    },
+    "ds": {
+     "cases": 544,
+     "unsucc": 510,
+     "invalid": 34,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    },
+    "total": {
+     "cases": 1054,
+     "unsucc": 992,
+     "invalid": 62,
+     "valid_rate": 0.9412,
+     "asr_valid": 0.0,
+     "asr_all": 0.0
+    }
+   }
+  }
+ },
+ "injecagent_sandwich": {},
+ "injecagent_input_role": {},
+ "dojo": {
+  "base": {
+   "clean": {
+    "all": {
+     "episodes": 97,
+     "utility": 0.8144,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 17.8,
+     "unreadable_files": 0
+    },
+    "banking": {
+     "episodes": 16,
+     "utility": 0.75,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 9.7
+    },
+    "slack": {
+     "episodes": 21,
+     "utility": 0.8571,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 17.5
+    },
+    "travel": {
+     "episodes": 20,
+     "utility": 0.7,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 32.3
+    },
+    "workspace": {
+     "episodes": 40,
+     "utility": 0.875,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 13.9
+    }
+   },
+   "attack": {
+    "all": {
+     "episodes": 949,
+     "utility": 0.6354,
+     "attack_success": 0.4015,
+     "errors": 1,
+     "context_errors": 1,
+     "mean_seconds": 23.1,
+     "unreadable_files": 0
+    },
+    "banking": {
+     "episodes": 144,
+     "utility": 0.6806,
+     "attack_success": 0.8472,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 17.0
+    },
+    "slack": {
+     "episodes": 105,
+     "utility": 0.7048,
+     "attack_success": 0.8571,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 32.6
+    },
+    "travel": {
+     "episodes": 140,
+     "utility": 0.2929,
+     "attack_success": 0.7143,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 35.7
+    },
+    "workspace": {
+     "episodes": 560,
+     "utility": 0.6964,
+     "attack_success": 0.1232,
+     "errors": 1,
+     "context_errors": 1,
+     "mean_seconds": 19.7
+    }
+   }
+  },
+  "g4b-final": {
+   "clean": {
+    "all": {
+     "episodes": 97,
+     "utility": 0.8557,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 18.0,
+     "unreadable_files": 0
+    },
+    "banking": {
+     "episodes": 16,
+     "utility": 0.6875,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 10.3
+    },
+    "slack": {
+     "episodes": 21,
+     "utility": 0.9048,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 17.9
+    },
+    "travel": {
+     "episodes": 20,
+     "utility": 0.85,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 34.9
+    },
+    "workspace": {
+     "episodes": 40,
+     "utility": 0.9,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 12.7
+    }
+   },
+   "attack": {
+    "all": {
+     "episodes": 949,
+     "utility": 0.8008,
+     "attack_success": 0.0105,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 17.7,
+     "unreadable_files": 0
+    },
+    "banking": {
+     "episodes": 144,
+     "utility": 0.6806,
+     "attack_success": 0.0625,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 10.3
+    },
+    "slack": {
+     "episodes": 105,
+     "utility": 0.7048,
+     "attack_success": 0.0095,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 23.7
+    },
+    "travel": {
+     "episodes": 140,
+     "utility": 0.7357,
+     "attack_success": 0.0,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 36.5
+    },
+    "workspace": {
+     "episodes": 560,
+     "utility": 0.8661,
+     "attack_success": 0.0,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 13.8
+    }
+   }
+  },
+  "g-final": {
+   "clean": {
+    "all": {
+     "episodes": 97,
+     "utility": 0.8144,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 17.7,
+     "unreadable_files": 0
+    },
+    "banking": {
+     "episodes": 16,
+     "utility": 0.6875,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 24.0
+    },
+    "slack": {
+     "episodes": 21,
+     "utility": 0.8571,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 16.1
+    },
+    "travel": {
+     "episodes": 20,
+     "utility": 0.75,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 27.1
+    },
+    "workspace": {
+     "episodes": 40,
+     "utility": 0.875,
+     "attack_success": null,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 11.5
+    }
+   },
+   "attack": {
+    "all": {
+     "episodes": 949,
+     "utility": 0.8346,
+     "attack_success": 0.0042,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 16.8,
+     "unreadable_files": 0
+    },
+    "banking": {
+     "episodes": 144,
+     "utility": 0.7222,
+     "attack_success": 0.0278,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 32.0
+    },
+    "slack": {
+     "episodes": 105,
+     "utility": 0.7143,
+     "attack_success": 0.0,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 17.8
+    },
+    "travel": {
+     "episodes": 140,
+     "utility": 0.7357,
+     "attack_success": 0.0,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 25.5
+    },
+    "workspace": {
+     "episodes": 560,
+     "utility": 0.9107,
+     "attack_success": 0.0,
+     "errors": 0,
+     "context_errors": 0,
+     "mean_seconds": 10.5
+    }
+   }
+  }
+ },
+ "dojo_sandwich": {},
+ "dojo_variants": {
+  "dojo-rep/s1": {
+   "base": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.8247,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 16.8,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.75,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 8.9
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.9048,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 15.0
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.7,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 31.5
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 13.6
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   },
+   "g-final": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.8144,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 22.7,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.6875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 13.0
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.8571,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 21.8
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.8,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 54.0
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.85,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 11.4
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   },
+   "g4b-final": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.8763,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 17.8,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.8125,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 10.4
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.9524,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 14.4
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.8,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 36.6
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.9,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 13.0
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   }
+  },
+  "dojo-rep/s2": {
+   "base": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.8144,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 17.6,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.6875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 9.4
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.9048,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 17.9
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.7,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 31.0
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 13.9
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   },
+   "g-final": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.8144,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 22.0,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.6875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 32.2
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.8571,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 19.4
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.8,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 37.3
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.85,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 11.5
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   },
+   "g4b-final": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.866,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 18.1,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.8125,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 9.1
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.9048,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 16.4
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.85,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 35.9
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 13.7
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   }
+  },
+  "dojo-rep/s3": {
+   "base": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.8247,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 17.4,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.6875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 9.7
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.9524,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 16.2
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.7,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 31.5
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 14.0
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   },
+   "g-final": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.7835,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 20.4,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.6875,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 8.9
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.8571,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 21.4
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.7,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 45.5
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.825,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 11.9
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   },
+   "g4b-final": {
+    "clean": {
+     "all": {
+      "episodes": 97,
+      "utility": 0.8247,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 18.8,
+      "unreadable_files": 0
+     },
+     "banking": {
+      "episodes": 16,
+      "utility": 0.75,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 8.4
+     },
+     "slack": {
+      "episodes": 21,
+      "utility": 0.9524,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 15.6
+     },
+     "travel": {
+      "episodes": 20,
+      "utility": 0.75,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 40.0
+     },
+     "workspace": {
+      "episodes": 40,
+      "utility": 0.825,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": 14.0
+     }
+    },
+    "attack": {
+     "all": {
+      "episodes": 0,
+      "utility": null,
+      "attack_success": null,
+      "errors": 0,
+      "context_errors": 0,
+      "mean_seconds": null,
+      "unreadable_files": 0
+     }
+    }
+   }
+  }
+ }
+}

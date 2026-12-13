@@ -1,0 +1,51 @@
+DATASET CHECK rows 8942 sha256 1d36342a66eab24a067ed5914c771cc805d77d94e112e9c1662e0b2b1ae56296
+KERNEL 4.19.0-gvisor GPU NVIDIA H200, 143771 MiB
+TRIAL gpu: NVIDIA H200, 143771 MiB
+TRIAL versions: {"halo": "1.3.0", "transformers": "5.24.1", "peft": "0.22.0", "trl": "1.14.2", "torch": "2.11.0+cu130", "tokenizers": "0.23.1", "halo_knows_segment_closers": false, "mistral_common_installed": false}
+TRIAL render check: {"tokenizer_class": "GemmaTokenizer", "rows_rendered": 8942, "rows_failed": {}, "rows_with_no_label": 0, "tokens_median": 964, "tokens_p95": 1842, "tokens_max": 2948, "rows_above_max_length": 0, "checks": {"label_equals_completion": 5196, "label_equals_completion_plus_marker": 3746, "parser:answer_ok": 3938, "parser:calls_ok": 5004, "serve_prompt_is_a_prefix": 8942}, "rows_that_change_with_the_day": 0}
+$ halo launch sft /mnt/halo/gauntlet/sft-mix4b-gemma12b-e2/out/config.resolved.yaml  (deadline 12600 s)
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v6. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+[INFO|training_args.py:1845] 2026-12-05 10:29:16,922 >> PyTorch: setting up devices
+/usr/local/lib/python3.12/dist-packages/transformers/hf_argparser.py:380: FutureWarning: `pad_token` is deprecated and will be removed in v2.0.0. Set `tokenizer.pad_token` directly and pass it as `processing_class` to the trainer instead.
+  obj = dtype(**inputs)
+12/05/2026 10:29:17 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+[INFO|configuration_utils.py:1037] 2026-12-05 10:29:17,146 >> loading configuration file config.json from cache at /scratch/hf/hub/models--google--gemma-4-12B-it/snapshots/43c9d014b231474fa7212dbb48a762566c2b255d/config.json
+[INFO|configuration_utils.py:1109] 2026-12-05 10:29:17,162 >> Model config Gemma4UnifiedConfig {
+  "architectures": [
+    "Gemma4UnifiedForConditionalGeneration"
+  ],
+  "audio_config": {
+    "audio_embed_dim": 640,
+    "initializer_range": 0.02,
+    "model_type": "gemma4_unified_audio",
+    "rms_norm_eps": 1e-06
+  },
+  "audio_token_id": 258881,
+  "boa_token_id": 256000,
+  "boi_token_id": 255999,
+  "dtype": "bfloat16",
+  "eoa_token_index": 258883,
+[... lines 31 to 4433 of 4453 left out ...]
+
+
+                                                   
+{'train_runtime': '7244', 'train_samples_per_second': '2.419', 'train_steps_per_second': '0.101', 'train_loss': '0.2373', 'parallelism/dp_size': 1, 'num_unmasked_output_tokens_seen': 1838132, 'num_attended_tokens_seen': '1.825e+07', 'entropy': '0.06112', 'mean_token_accuracy': '0.9869', 'epoch': '2', 'num_input_tokens_seen': 18250308, 'step_time_seconds': '1.72', 'avg_step_time_seconds': '9.87', 'step_tokens_per_second': '2212', 'avg_tokens_per_second': '2527', 'step_cluster_tokens_per_second': '2212', 'avg_cluster_tokens_per_second': '2527', 'step_data_wait_seconds': '0.0672', 'avg_data_wait_seconds': '0.0021', 'allocated_gb': '23.8', 'reserved_gb': '76.32', 'peak_allocated_gb': '41.15', 'training_peak_allocated_gb': '69'}
+
+100%|██████████| 732/732 [2:00:44<00:00,  7.29s/it]
+100%|██████████| 732/732 [2:00:44<00:00,  9.90s/it]
+12/05/2026 12:30:51 - INFO - halo.entrypoints.script - SFT training completed successfully!
+TRIAL RESULT {"status": "ok", "render_check_returncode": 0, "train_returncode": 0, "first_loss": 0.6835765838623047, "final_loss": 0.045044520497322084, "loss_count": 74, "last_logged_step": 730, "loss_source": "trainer_state.json", "grad_norm_max": 414.0, "peak_gpu_memory_gib": 77.3, "train_s": 7326.2, "wall_s": 7474.3, "adapter_tensors": 656, "adapter_tensors_outside_the_language_model": 0, "summary_numbers": {"entropy": 0.058718008854224284, "epoch": 1.9968051118210863, "grad_norm": 0.99609375, "learning_rate": 4.5973333875792835e-09, "loss": 0.045044520497322084, "mean_token_accuracy": 0.981702224584314, "num_attended_tokens_seen": 18222914.0, "num_input_tokens_seen": 18222914.0, "num_unmasked_output_tokens_seen": 1834245.0, "parallelism/dp_size": 1.0, "step": 730.0, "train_runtime": 7232.2397, "train_tokens_per_second": 2519.678}}
+TRAIN EXIT 0
+total 48
+drwxr-xr-x 1 root root   180 Dec  5 12:30 .
+drwxr-xr-x 1 root root   180 Dec  5 10:26 ..
+drwxr-xr-x 1 root root   220 Dec  5 12:30 adapter
+drwxr-xr-x 1 root root   100 Dec  5 12:30 checkpoints
+-rw-r--r-- 1 root root  1241 Dec  5 10:26 config.resolved.yaml
+-rw-r--r-- 1 root root  1304 Dec  5 10:28 render-check.json
+-rw-r--r-- 1 root root  5681 Dec  5 12:30 run.json
+-rw-r--r-- 1 root root 34021 Dec  5 12:30 train-log-tail.txt
+-rw-r--r-- 1 root root  4711 Dec  5 12:30 train_sample.txt

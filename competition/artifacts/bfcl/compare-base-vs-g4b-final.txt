@@ -1,0 +1,7 @@
+abstain (no call expected): n=1124  base=73.40%  g4b-final=77.31%  diff=+3.91%  95% CI [+2.67%, +5.34%]  fixed=51 broken=7  McNemar p=0.0000
+multi_turn (state check): n=600  base=43.33%  g4b-final=34.33%  diff=-9.00%  95% CI [-12.33%, -5.83%]  fixed=14 broken=68  McNemar p=0.0000
+single_turn calls (AST): n=2517  base=82.48%  g4b-final=83.15%  diff=+0.68%  95% CI [-0.12%, +1.43%]  fixed=59 broken=42  McNemar p=0.1109
+base multi-turn failure types: {'multi_turn:force_terminated': 57, 'multi_turn:execution_response_mismatch': 28, 'multi_turn:instance_state_mismatch': 120, 'multi_turn:empty_turn_model_response': 135}
+g4b-final multi-turn failure types: {'multi_turn:instance_state_mismatch': 152, 'multi_turn:force_terminated': 48, 'multi_turn:execution_response_mismatch': 26, 'multi_turn:empty_turn_model_response': 168}
+base turns with expected calls: 2068  empty turns: 157 (7.59%)  short turns: 253 (12.23%)
+g4b-final turns with expected calls: 2084  empty turns: 227 (10.89%)  short turns: 349 (16.75%)

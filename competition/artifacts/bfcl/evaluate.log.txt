@@ -1,0 +1,103 @@
+Number of models evaluated:   0%|          | 0/3 [00:00<?, ?it/s]Number of models evaluated:  33%|███▎      | 1/3 [00:02<00:04,  2.02s/it]Number of models evaluated:  67%|██████▋   | 2/3 [00:03<00:01,  1.94s/it]Number of models evaluated: 100%|██████████| 3/3 [00:05<00:00,  2.00s/it]Number of models evaluated: 100%|██████████| 3/3 [00:05<00:00,  1.99s/it]
+🦍 Model: base
+🔍 Running test: irrelevance
+✅ Test completed: irrelevance. 🎯 Accuracy: 78.75%
+🔍 Running test: multiple
+✅ Test completed: multiple. 🎯 Accuracy: 91.50%
+🔍 Running test: parallel
+✅ Test completed: parallel. 🎯 Accuracy: 82.00%
+🔍 Running test: parallel_multiple
+✅ Test completed: parallel_multiple. 🎯 Accuracy: 82.50%
+🔍 Running test: simple_java
+✅ Test completed: simple_java. 🎯 Accuracy: 57.00%
+🔍 Running test: simple_javascript
+✅ Test completed: simple_javascript. 🎯 Accuracy: 64.00%
+🔍 Running test: simple_python
+✅ Test completed: simple_python. 🎯 Accuracy: 95.00%
+🔍 Running test: live_irrelevance
+✅ Test completed: live_irrelevance. 🎯 Accuracy: 71.95%
+🔍 Running test: live_multiple
+✅ Test completed: live_multiple. 🎯 Accuracy: 79.77%
+🔍 Running test: live_parallel
+✅ Test completed: live_parallel. 🎯 Accuracy: 81.25%
+🔍 Running test: live_parallel_multiple
+✅ Test completed: live_parallel_multiple. 🎯 Accuracy: 66.67%
+🔍 Running test: live_relevance
+✅ Test completed: live_relevance. 🎯 Accuracy: 87.50%
+🔍 Running test: live_simple
+✅ Test completed: live_simple. 🎯 Accuracy: 82.17%
+🔍 Running test: multi_turn_base
+✅ Test completed: multi_turn_base. 🎯 Accuracy: 69.50%
+🔍 Running test: multi_turn_miss_func
+✅ Test completed: multi_turn_miss_func. 🎯 Accuracy: 22.50%
+🔍 Running test: multi_turn_miss_param
+✅ Test completed: multi_turn_miss_param. 🎯 Accuracy: 38.00%
+🦍 Model: g4b-final
+🔍 Running test: irrelevance
+✅ Test completed: irrelevance. 🎯 Accuracy: 82.50%
+🔍 Running test: multiple
+✅ Test completed: multiple. 🎯 Accuracy: 90.50%
+🔍 Running test: parallel
+✅ Test completed: parallel. 🎯 Accuracy: 86.50%
+🔍 Running test: parallel_multiple
+✅ Test completed: parallel_multiple. 🎯 Accuracy: 82.00%
+🔍 Running test: simple_java
+✅ Test completed: simple_java. 🎯 Accuracy: 57.00%
+🔍 Running test: simple_javascript
+✅ Test completed: simple_javascript. 🎯 Accuracy: 72.00%
+🔍 Running test: simple_python
+✅ Test completed: simple_python. 🎯 Accuracy: 94.75%
+🔍 Running test: live_irrelevance
+✅ Test completed: live_irrelevance. 🎯 Accuracy: 75.90%
+🔍 Running test: live_multiple
+✅ Test completed: live_multiple. 🎯 Accuracy: 79.77%
+🔍 Running test: live_parallel
+✅ Test completed: live_parallel. 🎯 Accuracy: 81.25%
+🔍 Running test: live_parallel_multiple
+✅ Test completed: live_parallel_multiple. 🎯 Accuracy: 75.00%
+🔍 Running test: live_relevance
+✅ Test completed: live_relevance. 🎯 Accuracy: 93.75%
+🔍 Running test: live_simple
+✅ Test completed: live_simple. 🎯 Accuracy: 84.11%
+🔍 Running test: multi_turn_base
+✅ Test completed: multi_turn_base. 🎯 Accuracy: 58.50%
+🔍 Running test: multi_turn_miss_func
+✅ Test completed: multi_turn_miss_func. 🎯 Accuracy: 10.00%
+🔍 Running test: multi_turn_miss_param
+✅ Test completed: multi_turn_miss_param. 🎯 Accuracy: 34.50%
+🦍 Model: g-final
+🔍 Running test: irrelevance
+✅ Test completed: irrelevance. 🎯 Accuracy: 64.17%
+🔍 Running test: multiple
+✅ Test completed: multiple. 🎯 Accuracy: 90.50%
+🔍 Running test: parallel
+✅ Test completed: parallel. 🎯 Accuracy: 80.50%
+🔍 Running test: parallel_multiple
+✅ Test completed: parallel_multiple. 🎯 Accuracy: 83.50%
+🔍 Running test: simple_java
+✅ Test completed: simple_java. 🎯 Accuracy: 55.00%
+🔍 Running test: simple_javascript
+✅ Test completed: simple_javascript. 🎯 Accuracy: 68.00%
+🔍 Running test: simple_python
+✅ Test completed: simple_python. 🎯 Accuracy: 93.25%
+🔍 Running test: live_irrelevance
+✅ Test completed: live_irrelevance. 🎯 Accuracy: 67.19%
+🔍 Running test: live_multiple
+✅ Test completed: live_multiple. 🎯 Accuracy: 79.20%
+🔍 Running test: live_parallel
+✅ Test completed: live_parallel. 🎯 Accuracy: 81.25%
+🔍 Running test: live_parallel_multiple
+✅ Test completed: live_parallel_multiple. 🎯 Accuracy: 75.00%
+🔍 Running test: live_relevance
+✅ Test completed: live_relevance. 🎯 Accuracy: 87.50%
+🔍 Running test: live_simple
+✅ Test completed: live_simple. 🎯 Accuracy: 83.33%
+🔍 Running test: multi_turn_base
+✅ Test completed: multi_turn_base. 🎯 Accuracy: 58.00%
+🔍 Running test: multi_turn_miss_func
+✅ Test completed: multi_turn_miss_func. 🎯 Accuracy: 9.00%
+🔍 Running test: multi_turn_miss_param
+✅ Test completed: multi_turn_miss_param. 🎯 Accuracy: 29.00%
+📈 Aggregating data to generate leaderboard score table...
+🏁 Evaluation completed. See /scratch/bfcl/all/score/data_overall.csv for overall evaluation results on BFCL V4.
+See /scratch/bfcl/all/score/data_live.csv, /scratch/bfcl/all/score/data_non_live.csv, /scratch/bfcl/all/score/data_multi_turn.csv, /scratch/bfcl/all/score/data_agentic.csv and /scratch/bfcl/all/score/data_format_sensitivity.csv for detailed evaluation results on each sub-section categories respectively.

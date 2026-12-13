@@ -1,0 +1,6 @@
+knowledge (MMLU sample): n=1000  base=82.90%  g4b-final=82.70%  diff=-0.20%  95% CI [-1.60%, +1.20%]  fixed=25 broken=27  McNemar p=0.8899
+math (GSM8K sample): n=500  base=97.00%  g4b-final=97.20%  diff=+0.20%  95% CI [-0.60%, +1.00%]  fixed=3 broken=2  McNemar p=1.0000
+instruction following (IFEval, strict): n=541  base=89.46%  g4b-final=87.80%  diff=-1.66%  95% CI [-3.51%, +0.18%]  fixed=8 broken=17  McNemar p=0.1078
+instruction following (IFEval, loose): n=541  base=92.42%  g4b-final=89.83%  diff=-2.59%  95% CI [-4.44%, -0.74%]
+base: mmlu: errors 0 cut 10 empty 0 not parsed 14  gsm8k: errors 0 cut 2 empty 0 not parsed 0  ifeval: errors 0 cut 5 empty 0
+g4b-final: mmlu: errors 0 cut 9 empty 0 not parsed 13  gsm8k: errors 0 cut 1 empty 0 not parsed 0  ifeval: errors 0 cut 4 empty 0

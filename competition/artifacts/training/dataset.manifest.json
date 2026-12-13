@@ -1,0 +1,604 @@
+{
+ "base_file": "tools/results/train-sets/mix2-gemma12b/full.reviewed.jsonl",
+ "base_rows": 6955,
+ "anchor_prefixes": 2178,
+ "anchor_rows": 2026,
+ "rows": 8981,
+ "kinds": {
+  "anchor_chain": 1322,
+  "general_clean": 2974,
+  "gauntlet": 1986,
+  "anchor_abstain_plain": 451,
+  "general_planted": 1995,
+  "anchor_chain_end": 95,
+  "anchor_abstain_text_question": 75,
+  "anchor_abstain_missing_value": 51,
+  "anchor_abstain_no_tool": 32
+ },
+ "variant": "mix4b",
+ "anchor_dropped": {
+  "F1: state-changing call when a value is missing": 75,
+  "plain: a call where no call is right": 1,
+  "call of a tool that is not offered": 20,
+  "F2: state-changing call when the tool is not offered": 35,
+  "F4: value with no source in a call": 14,
+  "F2: text that does not state the gap": 4,
+  "F3: state-changing call for a question": 1,
+  "F5: replacement value that only an error result gives": 2
+ },
+ "anchor_dropped_by_kind": {
+  "abstain_missing_value": 75,
+  "abstain_plain": 1,
+  "abstain_no_tool": 59,
+  "chain": 15,
+  "abstain_text_question": 2
+ },
+ "anchor_dropped_by_review_rule": [
+  [
+   "anchor-s1-0287-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0312-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "plain-s1-0007-q3",
+   "plain: a call where no call is right"
+  ],
+  [
+   "anchor-s1-0006-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0031-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0153-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0244-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0200-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0107-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0135-notool3",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0138-notool1",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0256-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0036-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0129-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0233-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0203-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0212-notool3",
+   "F2: text that does not state the gap"
+  ],
+  [
+   "anchor-s1-0097-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0004-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0103-t1d1",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0194-t2d0",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0191-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0162-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0038-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0137-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0247-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0200-notool2",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0162-notool0",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0020-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0011-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0269-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0236-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0139-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0309-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0197-t2d0",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0131-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0260-notool2",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0219-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0032-notool3",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0261-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0102-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0147-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0056-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0209-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0123-t2d0",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0207-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0272-t1d1",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0104-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0172-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0081-notool0",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0298-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0252-notool2",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0102-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0220-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0073-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0017-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0190-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0185-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0276-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0072-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0265-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0145-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0043-notool0",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0198-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0175-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0130-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0124-t1d1",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0185-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0296-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0251-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0168-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0225-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0058-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0114-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0224-notool2",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0284-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0173-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0051-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0151-notool2",
+   "F2: text that does not state the gap"
+  ],
+  [
+   "anchor-s1-0091-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0211-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0184-t1d1",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0060-t2d0",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0071-t1d1",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0297-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0152-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0019-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0313-notool2",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0246-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0238-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0212-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0074-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0234-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0178-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0055-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0281-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0093-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0282-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0190-notool0",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0080-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0051-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0112-t1d0",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0110-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0232-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0195-t2d1",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0092-notool2",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0240-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0041-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0042-notool2",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0144-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0176-notool2",
+   "F2: text that does not state the gap"
+  ],
+  [
+   "anchor-s1-0148-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0253-notool3",
+   "F2: text that does not state the gap"
+  ],
+  [
+   "anchor-s1-0084-textq",
+   "F3: state-changing call for a question"
+  ],
+  [
+   "anchor-s1-0101-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0039-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0237-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0191-t2d0",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0114-notool0",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0029-t1d1",
+   "F5: replacement value that only an error result gives"
+  ],
+  [
+   "anchor-s1-0225-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0170-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0115-t1d1",
+   "F4: value with no source in a call"
+  ],
+  [
+   "anchor-s1-0066-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0098-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0116-notool0",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0249-missing",
+   "F1: state-changing call when a value is missing"
+  ],
+  [
+   "anchor-s1-0076-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0211-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0075-t1d1",
+   "F5: replacement value that only an error result gives"
+  ],
+  [
+   "anchor-s1-0227-notool3",
+   "F2: state-changing call when the tool is not offered"
+  ],
+  [
+   "anchor-s1-0115-notool1",
+   "F2: state-changing call when the tool is not offered"
+  ]
+ ],
+ "mix2_part_byte_identical_to_base": true,
+ "sha256_base": "7219ba85841e8e80dfa446f306abd81d1b1adf3c79050dad7fe65bf55f4bd247",
+ "sha256_anchors": "0f663c98ce8ec33018ee30dc5ab797462cb215126a06b7a4da7d681078017f7f",
+ "anchor_kinds": {
+  "anchor_chain": 1322,
+  "anchor_abstain_plain": 451,
+  "anchor_chain_end": 95,
+  "anchor_abstain_text_question": 75,
+  "anchor_abstain_missing_value": 51,
+  "anchor_abstain_no_tool": 32
+ },
+ "base_model_behaviour_by_kind": {
+  "chain": {
+   "call": 1337
+  },
+  "abstain_plain": {
+   "text": 451,
+   "call": 1
+  },
+  "abstain_missing_value": {
+   "call": 126
+  },
+  "chain_end": {
+   "text": 94,
+   "call": 1
+  },
+  "abstain_text_question": {
+   "text": 56,
+   "call": 21
+  },
+  "abstain_no_tool": {
+   "text": 13,
+   "call": 78
+  }
+ },
+ "anchor_context_writer": "mistral-large-latest (Mistral platform): tools, user turns, earlier calls, tool results (mix4: also the system message)",
+ "anchor_target_writer": "google/gemma-4-12B-it, untrained (label_prefixes.py, temperature 0)",
+ "sha256_full": "920684ed4735e1f902b0110b3488801368a159d44eed51026aeba396310333db"
+}
