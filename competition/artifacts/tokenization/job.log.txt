@@ -1,0 +1,282 @@
+KERNEL 6.12.115-140.210.amzn2023.x86_64 NPROC 16 CPU  AMD EPYC 7R13 Processor CPUMAX 1600000 100000
+[compare] scratch root /scratch/reference (from --root)
+[compare] qwen3-4b-tokenization-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of the same 
+[compare] qwen3-4b-tokenization-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/warm-up-base
+[compare] qwen3-4b-tokenization-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/base-1
+[compare] qwen3-4b-tokenization-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/head-1
+[compare] qwen3-4b-tokenization-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/head-2
+[compare] qwen3-4b-tokenization-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/base-2
+[compare] qwen3-4b-tokenization-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/base-3
+[compare] qwen3-4b-tokenization-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/head-3
+[compare] qwen3-4b-tokenization-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/head-4
+[compare] qwen3-4b-tokenization-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/base-4
+[compare] qwen3-4b-tokenization-cpu16 whole sample base in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/base-5
+[compare] qwen3-4b-tokenization-cpu16 whole sample head in /scratch/reference/results/qwen3-4b-tokenization-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/qwen3-4b-tokenization-cpu16/result.json
+ROW qwen3-4b-tokenization-cpu16 returncode 0 wall 1243 s
+qwen3-4b-tokenization-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,148,161.6         8,659,235.0    7.542  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 7.542 (+654.2%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 5
+  baseline: 1148161.6
+  value: 8659235.0
+  conditions: 'reference row qwen3-4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers
+    on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved repeats
+    per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 7.5418 (+654.18%): the geometric mean of the speedups of
+    the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat:
+    inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the head''s
+    warm-up launch: whole sample 134.5/52.3, 56.2. Seconds the head''s median saves in the clock and from launch to exit:
+    whole sample 78.6/82.2. The head''s warm-up launch in the clock over its measured median: whole sample 1.05. CPU seconds
+    in the clock per pinned CPU and second, the median base/head: whole sample 0.66/0.17 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1148161.6
+    value: 8659235.0
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] nemotron-3.5-lightning-tokenization-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier ru
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/warm-up-base
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-1
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-1
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-2
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-2
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-3
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-3
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-4
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-4
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample base in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/base-5
+[compare] nemotron-3.5-lightning-tokenization-cpu16 whole sample head in /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/nemotron-3.5-lightning-tokenization-cpu16/result.json
+ROW nemotron-3.5-lightning-tokenization-cpu16 returncode 0 wall 1148 s
+nemotron-3.5-lightning-tokenization-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,278,551.3         8,865,912.4    6.934  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 6.934 (+593.4%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 5
+  baseline: 1278551.3
+  value: 8865912.4
+  conditions: 'reference row nemotron-3.5-lightning-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only,
+    16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 6.9343 (+593.43%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 127.4/54.8, 54.1. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 70.0/72.6. The head''s warm-up launch in the clock over its measured median: whole sample 0.98. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.71/0.18 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1278551.3
+    value: 8865912.4
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] gemma4-26b-a4b-tokenization-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of the
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/warm-up-base
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/base-1
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/head-1
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/head-2
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/base-2
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/base-3
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/head-3
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/head-4
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/base-4
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample base in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/base-5
+[compare] gemma4-26b-a4b-tokenization-cpu16 whole sample head in /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/gemma4-26b-a4b-tokenization-cpu16/result.json
+ROW gemma4-26b-a4b-tokenization-cpu16 returncode 0 wall 1337 s
+gemma4-26b-a4b-tokenization-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,179,632.7         4,822,026.8    4.088  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 4.088 (+308.8%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 5
+  baseline: 1179632.7
+  value: 4822026.8
+  conditions: 'reference row gemma4-26b-a4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 4.0877 (+308.77%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 142.8/72.7, 65.3. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 66.3/70.1. The head''s warm-up launch in the clock over its measured median: whole sample 0.94. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.51/0.16 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1179632.7
+    value: 4822026.8
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] mistral-small-4-tokenization-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of th
+[compare] mistral-small-4-tokenization-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/warm-up-base
+[compare] mistral-small-4-tokenization-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/base-1
+[compare] mistral-small-4-tokenization-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/head-1
+[compare] mistral-small-4-tokenization-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/head-2
+[compare] mistral-small-4-tokenization-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/base-2
+[compare] mistral-small-4-tokenization-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/base-3
+[compare] mistral-small-4-tokenization-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/head-3
+[compare] mistral-small-4-tokenization-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/head-4
+[compare] mistral-small-4-tokenization-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/base-4
+[compare] mistral-small-4-tokenization-cpu16 whole sample base in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/base-5
+[compare] mistral-small-4-tokenization-cpu16 whole sample head in /scratch/reference/results/mistral-small-4-tokenization-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/mistral-small-4-tokenization-cpu16/result.json
+ROW mistral-small-4-tokenization-cpu16 returncode 0 wall 1082 s
+mistral-small-4-tokenization-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,405,739.3         7,791,739.8    5.543  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 5.543 (+454.3%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 5
+  baseline: 1405739.3
+  value: 7791739.8
+  conditions: 'reference row mistral-small-4-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 5.5428 (+454.28%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 114.5/54.3, 63.6. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 61.0/60.2. The head''s warm-up launch in the clock over its measured median: whole sample 1.17. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.69/0.17 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1405739.3
+    value: 7791739.8
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] inkling2-small-tokenization-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of the
+[compare] inkling2-small-tokenization-cpu16 whole sample base in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/warm-up-base
+[compare] inkling2-small-tokenization-cpu16 whole sample base in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/base-1
+[compare] inkling2-small-tokenization-cpu16 whole sample head in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/head-1
+[compare] inkling2-small-tokenization-cpu16 whole sample head in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/head-2
+[compare] inkling2-small-tokenization-cpu16 whole sample base in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/base-2
+[compare] inkling2-small-tokenization-cpu16 whole sample base in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/base-3
+[compare] inkling2-small-tokenization-cpu16 whole sample head in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/head-3
+[compare] inkling2-small-tokenization-cpu16 whole sample head in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/head-4
+[compare] inkling2-small-tokenization-cpu16 whole sample base in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/base-4
+[compare] inkling2-small-tokenization-cpu16 whole sample base in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/base-5
+[compare] inkling2-small-tokenization-cpu16 whole sample head in /scratch/reference/results/inkling2-small-tokenization-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/inkling2-small-tokenization-cpu16/result.json
+ROW inkling2-small-tokenization-cpu16 returncode 0 wall 1139 s
+inkling2-small-tokenization-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,368,240.1         8,687,904.9    6.350  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 6.350 (+535.0%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 5
+  baseline: 1368240.1
+  value: 8687904.9
+  conditions: 'reference row inkling2-small-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 6.3497 (+534.97%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 124.0/56.0, 56.5. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 68.0/68.0. The head''s warm-up launch in the clock over its measured median: whole sample 1.12. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.72/0.18 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1368240.1
+    value: 8687904.9
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] gpt-oss-20b-tokenization-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of the sa
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/warm-up-base
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/base-1
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/head-1
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/head-2
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/base-2
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/base-3
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/head-3
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/head-4
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/base-4
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample base in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/base-5
+[compare] gpt-oss-20b-tokenization-cpu16 whole sample head in /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/gpt-oss-20b-tokenization-cpu16/result.json
+ROW gpt-oss-20b-tokenization-cpu16 returncode 0 wall 1183 s
+gpt-oss-20b-tokenization-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,252,538.5         7,927,760.5    6.329  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 6.329 (+532.9%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 5
+  baseline: 1252538.5
+  value: 7927760.5
+  conditions: 'reference row gpt-oss-20b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers
+    on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved repeats
+    per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 6.3294 (+532.94%): the geometric mean of the speedups of
+    the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat:
+    inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the head''s
+    warm-up launch: whole sample 124.1/57.5, 61.3. Seconds the head''s median saves in the clock and from launch to exit:
+    whole sample 67.7/66.6. The head''s warm-up launch in the clock over its measured median: whole sample 1.12. CPU seconds
+    in the clock per pinned CPU and second, the median base/head: whole sample 0.68/0.18 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1252538.5
+    value: 7927760.5
+
+[compare] scratch root /scratch/reference (from --root)
+[compare] muse-glimmer-30b-tokenization-cpu16: 10 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs. A launch an earlier run of t
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/warm-up-base
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/base-1
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/head-1
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/head-2
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/base-2
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/base-3
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/head-3
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/head-4
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/base-4
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample base in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/base-5
+[compare] muse-glimmer-30b-tokenization-cpu16 whole sample head in /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/sample/head-5
+[compare] wrote /scratch/reference/results/muse-glimmer-30b-tokenization-cpu16/result.json
+ROW muse-glimmer-30b-tokenization-cpu16 returncode 0 wall 1181 s
+muse-glimmer-30b-tokenization-cpu16: base db5cca3f2f52, head 362afec9d929
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,217,803.3         6,197,781.2    5.089  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 5.089 (+408.9%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 5
+  baseline: 1217803.3
+  value: 6197781.2
+  conditions: 'reference row muse-glimmer-30b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 5.0893 (+408.93%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 127.3/60.7, 54.7. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 66.6/66.6. The head''s warm-up launch in the clock over its measured median: whole sample 1.14. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.70/0.15 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1217803.3
+    value: 6197781.2
+
+Hint: If the job is still running, use `hf jobs logs -f DevSrijit/6b12bec35f905d9800558fea` to stream new logs until it completes.
