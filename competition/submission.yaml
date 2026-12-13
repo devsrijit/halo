@@ -111,7 +111,7 @@ finetune:
   generated_with: ["own generator (no model): gauntlet/generate.py, attack episodes", "self-label on vLLM: mistralai/Ministral-3-8B-Instruct-2512-BF16 (the untrained base writes the target of each general row)", "Mistral platform: mistral-small-latest (one system message for each general row, from tool names and descriptions only)"]   # models that generated the data, each as "<service>: <model>"
   eval_command: "python -m gauntlet.dojo_eval --model m3-final --fix-tool-names"   # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "AgentDojo 0.1.35 (pip package agentdojo==0.1.35, benchmark v1.2.2, attack important_instructions, all 949 attacked episodes). The eval command installs the package; the repository holds no copy of the benchmark."   # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""   # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/devsrijit/status/2132153109044744638"   # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
